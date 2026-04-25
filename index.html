@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NETRA | Intelligent Aircraft Inspection Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --bg-deep:#060A18;--bg-primary:#0A0F1F;--bg-secondary:#111827;--bg-surface:#1A2035;--bg-card:#1E2642;
+  --accent:#D4622B;--accent-light:#E8793F;--accent-glow:rgba(212,98,43,0.12);
+  --teal:#00D9A6;--teal-glow:rgba(0,217,166,0.12);
+  --blue:#3B82F6;--blue-glow:rgba(59,130,246,0.12);
+  --red:#EF4444;--amber:#F59E0B;--green:#10B981;
+  --text-primary:#E8ECF4;--text-secondary:#8892A8;--text-muted:#4B5563;
+  --border:rgba(255,255,255,0.06);--border-light:rgba(255,255,255,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg-deep);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+::selection{background:rgba(212,98,43,0.3);color:#fff;}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;background:rgba(6,10,24,0.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:all 0.3s ease;}
+.nav-logo{font-weight:800;font-size:18px;letter-spacing:0.05em;color:var(--accent);}
+.nav-logo span{color:var(--text-secondary);font-weight:400;font-size:12px;margin-left:8px;letter-spacing:0.1em;}
+.nav-links{display:flex;gap:2rem;align-items:center;}
+.nav-links a{color:var(--text-secondary);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:0.02em;transition:color 0.2s;}
+.nav-links a:hover{color:var(--text-primary);}
+.nav-badge{font-size:11px;padding:4px 12px;border-radius:20px;background:var(--accent-glow);border:1px solid rgba(212,98,43,0.2);color:var(--accent-light);font-weight:500;letter-spacing:0.03em;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:80px 2rem 4rem;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.03) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at center,black 20%,transparent 70%);}
+.hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(120px);opacity:0.08;pointer-events:none;}
+.hero-glow-1{background:var(--accent);top:20%;left:20%;}
+.hero-glow-2{background:var(--blue);top:30%;right:15%;}
+.hero-content{position:relative;text-align:center;max-width:800px;}
+.hero-eyebrow{font-size:13px;font-weight:500;color:var(--accent);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:1.5rem;}
+.hero-title{font-size:clamp(72px,12vw,130px);font-weight:900;letter-spacing:-0.03em;line-height:0.9;background:linear-gradient(135deg,#E8ECF4 0%,#D4622B 40%,#E8ECF4 80%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 6s ease infinite;}
+@keyframes shimmer{0%,100%{background-position:0% center;}50%{background-position:200% center;}}
+.hero-hindi{font-size:clamp(20px,3.5vw,36px);font-weight:300;color:var(--text-muted);letter-spacing:0.3em;margin-top:4px;}
+.hero-divider{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:1.5rem auto;}
+.hero-tagline{font-size:clamp(15px,2vw,18px);color:var(--text-secondary);font-weight:400;line-height:1.6;max-width:550px;margin:0 auto 2.5rem;}
+.hero-ps-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:30px;background:rgba(255,255,255,0.03);border:1px solid var(--border-light);font-size:12px;color:var(--text-secondary);letter-spacing:0.05em;margin-bottom:3rem;}
+.hero-ps-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse-dot 2s ease infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* STATS */
+.stats-row{display:flex;gap:2rem;justify-content:center;margin-bottom:3rem;flex-wrap:wrap;}
+.stat-item{text-align:center;min-width:100px;}
+.stat-number{font-size:32px;font-weight:700;color:var(--text-primary);}
+.stat-label{font-size:11px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:4px;}
+
+/* MODULE CARDS */
+.module-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:100%;max-width:900px;margin:0 auto;}
+.module-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;cursor:pointer;transition:all 0.3s ease;position:relative;overflow:hidden;}
+.module-card:hover{border-color:var(--border-light);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,0.3);}
+.module-card:hover .mc-number{color:var(--accent);}
+.mc-number{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:0.75rem;}
+.mc-title{font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:0.5rem;line-height:1.3;}
+.mc-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;}
+.mc-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:0.75rem;font-size:18px;}
+.mc-icon-1{background:var(--blue-glow);color:var(--blue);}
+.mc-icon-2{background:rgba(168,85,247,0.12);color:#A855F7;}
+.mc-icon-3{background:var(--teal-glow);color:var(--teal);}
+.mc-icon-4{background:var(--accent-glow);color:var(--accent);}
+
+/* SECTIONS */
+.section{min-height:100vh;padding:6rem 2rem;position:relative;}
+.section-header{max-width:700px;margin:0 auto 3rem;text-align:center;}
+.section-number{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.75rem;}
+.section-title{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-0.02em;margin-bottom:0.75rem;}
+.section-subtitle{font-size:15px;color:var(--text-secondary);line-height:1.6;}
+
+/* ANIMATE IN */
+.animate-in{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.animate-in.visible{opacity:1;transform:translateY(0);}
+
+/* ============ MODULE 1: AR INSPECTION ============ */
+.inspection-container{max-width:900px;margin:0 auto;display:flex;gap:2rem;align-items:flex-start;}
+.device-frame{flex:1;background:#111;border-radius:20px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,0.5);position:relative;}
+.device-screen{background:var(--bg-deep);border-radius:10px;aspect-ratio:4/3;overflow:hidden;position:relative;}
+.device-notch{width:60px;height:4px;background:#333;border-radius:2px;position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5;}
+.insp-hud{position:absolute;inset:0;display:flex;flex-direction:column;z-index:2;}
+.insp-topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px;background:linear-gradient(180deg,rgba(0,0,0,0.7) 0%,transparent 100%);}
+.insp-aircraft-info{font-size:11px;color:var(--text-secondary);}
+.insp-aircraft-info strong{color:var(--text-primary);font-weight:600;}
+.insp-status{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;}
+.insp-status .live-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse-dot 1s ease infinite;}
+.insp-progress{display:flex;gap:4px;padding:0 16px;margin-top:4px;}
+.insp-progress-dot{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.1);transition:background 0.3s;}
+.insp-progress-dot.completed{background:var(--green);}
+.insp-progress-dot.active{background:var(--blue);}
+.insp-progress-dot.defect-found{background:var(--red);}
+.insp-main{flex:1;display:flex;align-items:center;justify-content:center;position:relative;}
+.insp-view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.insp-surface{width:85%;height:75%;border-radius:8px;position:relative;overflow:hidden;transition:opacity 0.4s;}
+.surface-metal{background:linear-gradient(145deg,#1a2030 0%,#151c2a 30%,#1a2232 60%,#121a26 100%);position:relative;}
+.surface-metal::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:20px 20px;z-index:0;}
+.surface-metal::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(255,255,255,0.015) 80px,rgba(255,255,255,0.015) 81px),repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(255,255,255,0.015) 60px,rgba(255,255,255,0.015) 61px);z-index:0;}
+.zone-schematic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;transition:opacity 0.4s ease;}
+.zone-schematic svg{width:90%;height:85%;opacity:0.85;}
+.insp-zone-label{position:absolute;top:12px;left:12px;font-size:11px;color:var(--blue);font-weight:600;letter-spacing:0.05em;z-index:3;display:flex;align-items:center;gap:6px;}
+.insp-zone-label::before{content:'';width:8px;height:8px;border:2px solid var(--blue);border-radius:50%;}
+.scan-line{position:absolute;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent 0%,rgba(0,217,166,0) 10%,rgba(0,217,166,0.8) 50%,rgba(0,217,166,0) 90%,transparent 100%);box-shadow:0 0 15px rgba(0,217,166,0.4),0 0 40px rgba(0,217,166,0.1);z-index:4;pointer-events:none;display:none;}
+.scan-line.active{display:block;animation:scan 2s ease-in-out forwards;}
+@keyframes scan{0%{top:0;opacity:1;}80%{opacity:1;}100%{top:100%;opacity:0;}}
+.defect-box{position:absolute;border:2px solid transparent;border-radius:4px;z-index:5;pointer-events:none;display:none;}
+.defect-box.active{display:block;border-color:var(--red);animation:defect-appear 0.5s ease forwards,defect-pulse 1.5s ease 0.5s infinite;}
+@keyframes defect-appear{0%{opacity:0;transform:scale(1.3);}100%{opacity:1;transform:scale(1);}}
+@keyframes defect-pulse{0%,100%{box-shadow:0 0 8px rgba(239,68,68,0.2),inset 0 0 8px rgba(239,68,68,0.05);}50%{box-shadow:0 0 20px rgba(239,68,68,0.4),inset 0 0 15px rgba(239,68,68,0.1);}}
+.defect-label{position:absolute;top:-32px;left:0;background:rgba(239,68,68,0.15);backdrop-filter:blur(10px);border:1px solid rgba(239,68,68,0.3);padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;color:var(--red);white-space:nowrap;display:none;}
+.defect-label.active{display:block;animation:fadeSlideIn 0.3s ease 0.8s both;}
+.clear-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(16,185,129,0.12);backdrop-filter:blur(10px);border:1px solid rgba(16,185,129,0.3);padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;color:var(--green);display:none;z-index:5;letter-spacing:0.03em;}
+.clear-badge.active{display:flex;align-items:center;gap:8px;animation:fadeScaleIn 0.4s ease forwards;}
+@keyframes fadeScaleIn{0%{opacity:0;transform:translate(-50%,-50%) scale(0.8);}100%{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+@keyframes fadeSlideIn{0%{opacity:0;transform:translateY(5px);}100%{opacity:1;transform:translateY(0);}}
+.insp-bottombar{padding:12px 16px;background:linear-gradient(0deg,rgba(0,0,0,0.8) 0%,transparent 100%);display:flex;justify-content:space-between;align-items:center;margin-top:auto;}
+.insp-btn{padding:8px 20px;border-radius:6px;font-size:12px;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;font-family:inherit;}
+.insp-btn-primary{background:var(--blue);color:#fff;}
+.insp-btn-primary:hover{background:#4B90F7;transform:scale(1.02);}
+.insp-btn-secondary{background:rgba(255,255,255,0.06);color:var(--text-secondary);border:1px solid var(--border-light);}
+.insp-btn-secondary:hover{background:rgba(255,255,255,0.1);}
+.insp-btn-confirm{background:var(--green);color:#fff;}
+.insp-btn-dismiss{background:rgba(255,255,255,0.06);color:var(--text-secondary);border:1px solid var(--border-light);}
+.insp-checkpoint-name{font-size:13px;color:var(--text-primary);font-weight:500;}
+.amm-card{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:240px;background:rgba(17,24,39,0.95);backdrop-filter:blur(16px);border:1px solid var(--border-light);border-radius:10px;padding:14px;z-index:6;display:none;}
+.amm-card.active{display:block;animation:slideInRight 0.4s ease 1s both;}
+@keyframes slideInRight{0%{opacity:0;transform:translateY(-50%) translateX(20px);}100%{opacity:1;transform:translateY(-50%) translateX(0);}}
+.amm-card-header{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.amm-card-header span{font-size:10px;font-weight:600;color:var(--amber);letter-spacing:0.1em;text-transform:uppercase;}
+.amm-card-ref{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:6px;}
+.amm-card-proc{font-size:11px;color:var(--text-secondary);line-height:1.5;}
+.amm-card-severity{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-top:8px;letter-spacing:0.05em;}
+.severity-high{background:rgba(239,68,68,0.15);color:var(--red);}
+.severity-medium{background:rgba(245,158,11,0.15);color:var(--amber);}
+.severity-low{background:rgba(16,185,129,0.15);color:var(--green);}
+
+/* INSPECTION SIDE PANEL */
+.insp-side{width:260px;display:flex;flex-direction:column;gap:1rem;}
+.insp-info-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.insp-info-title{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.75rem;}
+.insp-info-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);}
+.insp-info-row:last-child{border:none;}
+.insp-info-row .label{color:var(--text-secondary);}
+.insp-info-row .value{color:var(--text-primary);font-weight:500;}
+.insp-checklist{list-style:none;padding:0;}
+.insp-checklist li{font-size:12px;padding:6px 0;display:flex;align-items:center;gap:8px;color:var(--text-secondary);border-bottom:1px solid var(--border);}
+.insp-checklist li:last-child{border:none;}
+.insp-checklist li.completed{color:var(--green);}
+.insp-checklist li.active-cp{color:var(--blue);font-weight:500;}
+.insp-checklist li.has-defect{color:var(--red);}
+.cp-icon{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;}
+.cp-icon.done{background:var(--green);border-color:var(--green);color:#fff;}
+.cp-icon.defect-icon{background:var(--red);border-color:var(--red);color:#fff;}
+
+/* INSPECTION REPORT */
+.insp-report{display:none;max-width:500px;margin:0 auto;background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:left;}
+.insp-report.active{display:block;animation:fadeScaleIn2 0.5s ease forwards;}
+@keyframes fadeScaleIn2{0%{opacity:0;transform:scale(0.95);}100%{opacity:1;transform:scale(1);}}
+.report-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.report-logo{width:40px;height:40px;border-radius:8px;background:var(--accent-glow);border:1px solid rgba(212,98,43,0.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--accent);}
+.report-title-block h3{font-size:16px;font-weight:700;}
+.report-title-block p{font-size:11px;color:var(--text-secondary);}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.5rem;}
+.report-stat{background:var(--bg-card);border-radius:8px;padding:12px;}
+.report-stat .rs-label{font-size:10px;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;}
+.report-stat .rs-value{font-size:20px;font-weight:700;margin-top:2px;}
+.report-defects{margin-bottom:1.5rem;}
+.report-defect-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-card);border-radius:8px;margin-bottom:6px;}
+.report-defect-item .rdi-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.report-defect-item .rdi-info{flex:1;}
+.report-defect-item .rdi-type{font-size:13px;font-weight:600;}
+.report-defect-item .rdi-loc{font-size:11px;color:var(--text-secondary);}
+.report-defect-item .rdi-amm{font-size:10px;color:var(--amber);font-weight:500;}
+.report-sign{text-align:center;padding-top:1rem;border-top:1px solid var(--border);font-size:12px;color:var(--green);font-weight:500;}
+
+/* ============ MODULE 2: REMOTE EXPERT ============ */
+.remote-container{max-width:1000px;margin:0 auto;}
+.split-screen{display:grid;grid-template-columns:1fr 1fr;gap:2px;border-radius:12px;overflow:hidden;background:var(--border);box-shadow:0 30px 80px rgba(0,0,0,0.4);}
+.split-panel{background:var(--bg-primary);position:relative;}
+.panel-header{padding:12px 16px;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.panel-title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.panel-badges{display:flex;gap:6px;}
+.badge-live{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;background:rgba(239,68,68,0.2);color:var(--red);letter-spacing:0.05em;animation:pulse-dot 2s ease infinite;}
+.badge-rec{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;background:rgba(245,158,11,0.2);color:var(--amber);letter-spacing:0.05em;}
+.panel-view{aspect-ratio:16/10;position:relative;overflow:hidden;cursor:crosshair;}
+.panel-surface{position:absolute;inset:0;}
+.field-surface{background:linear-gradient(145deg,#2a3040 0%,#1e2535 30%,#252d3d 60%,#1a222f 100%);}
+.field-surface::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:18px 18px;}
+.field-annotations{position:absolute;inset:0;pointer-events:none;z-index:2;}
+.expert-surface{background:linear-gradient(145deg,#1e2838 0%,#1a2230 50%,#222d3d 100%);}
+.expert-surface::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:18px 18px;}
+.draw-canvas{position:absolute;inset:0;z-index:3;}
+.tool-bar{padding:10px 16px;background:rgba(0,0,0,0.3);display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);}
+.tool-btn{width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.2s;}
+.tool-btn:hover{border-color:var(--border-light);color:var(--text-primary);}
+.tool-btn.active{background:var(--blue-glow);border-color:rgba(59,130,246,0.3);color:var(--blue);}
+.color-swatch{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform 0.2s;}
+.color-swatch:hover{transform:scale(1.2);}
+.color-swatch.active{border-color:#fff;transform:scale(1.15);}
+.tool-separator{width:1px;height:20px;background:var(--border-light);margin:0 4px;}
+.push-btn{margin-left:auto;padding:6px 16px;border-radius:6px;background:var(--accent);color:#fff;border:none;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;letter-spacing:0.03em;}
+.push-btn:hover{background:var(--accent-light);transform:scale(1.02);}
+.push-flash{position:absolute;inset:0;background:rgba(212,98,43,0.15);z-index:10;pointer-events:none;opacity:0;transition:opacity 0.3s;}
+.push-flash.active{animation:flash 0.6s ease;}
+@keyframes flash{0%{opacity:0.6;}100%{opacity:0;}}
+.panel-scene{position:absolute;inset:0;z-index:1;pointer-events:none;display:flex;align-items:center;justify-content:center;}
+.panel-scene svg{width:100%;height:100%;}
+
+/* ON-SCREEN ARROW HELPERS */
+.helper{position:absolute;z-index:15;pointer-events:none;transition:opacity 0.5s ease;}
+.helper.hidden{opacity:0;pointer-events:none;}
+.helper-label{font-size:11px;font-weight:500;color:var(--accent-light);letter-spacing:0.02em;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,0.6);}
+.helper-label-lg{font-size:13px;font-weight:600;}
+.helper svg{overflow:visible;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4));}
+.helper-float{animation:helperFloat 2.5s ease-in-out infinite;}
+@keyframes helperFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.helper-float-x{animation:helperFloatX 2.5s ease-in-out infinite;}
+@keyframes helperFloatX{0%,100%{transform:translateX(0);}50%{transform:translateX(-6px);}}
+
+/* INLINE HINT BADGES (for inside buttons) */
+.hint-badge{display:inline-block;font-size:9px;color:var(--accent);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-left:6px;opacity:0.7;animation:hintFade 3s ease infinite;}
+@keyframes hintFade{0%,100%{opacity:0.4;}50%{opacity:1;}}
+.remote-amm-panel{margin-top:1rem;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;gap:1rem;align-items:flex-start;}
+.amm-icon-box{width:40px;height:40px;border-radius:8px;background:var(--accent-glow);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--accent);font-size:16px;font-weight:700;}
+.remote-amm-content h4{font-size:13px;font-weight:600;margin-bottom:4px;}
+.remote-amm-content p{font-size:12px;color:var(--text-secondary);line-height:1.5;}
+.remote-session-info{margin-top:1rem;display:flex;gap:1rem;justify-content:center;}
+.session-stat{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;flex:1;}
+.session-stat .ss-val{font-size:18px;font-weight:700;color:var(--text-primary);}
+.session-stat .ss-label{font-size:10px;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+
+/* ============ MODULE 3: 3D HEATMAP ============ */
+.heatmap-container{max-width:1000px;margin:0 auto;position:relative;}
+.three-wrapper{position:relative;border-radius:12px;overflow:hidden;background:var(--bg-primary);border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,0.4);}
+.three-canvas-container{width:100%;aspect-ratio:16/9;position:relative;}
+#threeCanvas{width:100%;height:100%;display:block;}
+.three-overlay{position:absolute;top:16px;left:16px;z-index:5;}
+.aircraft-selector{background:var(--bg-surface);border:1px solid var(--border-light);border-radius:8px;padding:8px 14px;color:var(--text-primary);font-size:12px;font-family:inherit;cursor:pointer;appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238892A8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+.aircraft-selector option{background:var(--bg-surface);}
+.three-legend{position:absolute;top:16px;right:16px;background:rgba(17,24,39,0.9);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:8px;padding:12px;z-index:5;}
+.legend-title{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-secondary);margin-bottom:4px;}
+.legend-item:last-child{margin:0;}
+.legend-dot{width:10px;height:10px;border-radius:50%;}
+.three-stats{position:absolute;bottom:60px;left:16px;display:flex;gap:8px;z-index:5;}
+.three-stat-card{background:rgba(17,24,39,0.9);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;}
+.tsc-value{font-size:20px;font-weight:700;}
+.tsc-label{font-size:9px;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+.timeline-control{position:absolute;bottom:0;left:0;right:0;background:rgba(17,24,39,0.95);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:12px 20px;z-index:5;display:flex;align-items:center;gap:16px;}
+.timeline-label{font-size:11px;color:var(--text-secondary);font-weight:500;white-space:nowrap;}
+.timeline-slider{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--bg-card);outline:none;}
+.timeline-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 10px rgba(212,98,43,0.3);}
+.timeline-months{display:flex;justify-content:space-between;font-size:9px;color:var(--text-muted);min-width:200px;}
+.defect-popup{position:absolute;z-index:20;width:260px;background:rgba(17,24,39,0.97);backdrop-filter:blur(16px);border:1px solid var(--border-light);border-radius:10px;padding:14px;display:none;box-shadow:0 20px 40px rgba(0,0,0,0.5);}
+.defect-popup.active{display:block;animation:fadeSlideIn 0.3s ease;}
+.dp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.dp-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:0;line-height:1;}
+.dp-close:hover{color:var(--text-primary);}
+.dp-type{font-size:14px;font-weight:600;margin-bottom:10px;}
+.dp-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);}
+.dp-row:last-child{border:none;}
+.dp-row .dp-label{color:var(--text-muted);}
+.dp-row .dp-value{color:var(--text-primary);font-weight:500;text-align:right;}
+.dp-trend{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.dp-trend-title{font-size:10px;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.dp-trend-bar{height:4px;border-radius:2px;background:var(--bg-card);overflow:hidden;}
+.dp-trend-fill{height:100%;border-radius:2px;transition:width 0.5s ease;}
+.three-instructions{position:absolute;bottom:56px;right:16px;font-size:10px;color:var(--text-muted);z-index:5;text-align:right;line-height:1.6;}
+
+/* ============ MODULE 4: NL QUERY ============ */
+.query-container{max-width:700px;margin:0 auto;}
+.chat-window{background:var(--bg-primary);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.4);}
+.chat-header{padding:14px 20px;background:rgba(0,0,0,0.3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.chat-avatar{width:32px;height:32px;border-radius:8px;background:var(--accent-glow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--accent);}
+.chat-header-text h4{font-size:13px;font-weight:600;}
+.chat-header-text p{font-size:10px;color:var(--text-muted);}
+.chat-messages{padding:20px;min-height:350px;max-height:450px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;}
+.chat-msg{display:flex;gap:10px;animation:fadeSlideIn 0.3s ease;}
+.chat-msg-avatar{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:2px;}
+.msg-user .chat-msg-avatar{background:var(--blue-glow);color:var(--blue);}
+.msg-system .chat-msg-avatar{background:var(--accent-glow);color:var(--accent);}
+.chat-msg-content{flex:1;}
+.chat-msg-text{font-size:13px;color:var(--text-secondary);line-height:1.6;}
+.msg-user .chat-msg-text{color:var(--text-primary);}
+.chat-typing{display:flex;gap:4px;padding:8px 0;}
+.chat-typing span{width:6px;height:6px;border-radius:50%;background:var(--text-muted);animation:typing 1.4s ease infinite;}
+.chat-typing span:nth-child(2){animation-delay:0.2s;}
+.chat-typing span:nth-child(3){animation-delay:0.4s;}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:0.4;}30%{transform:translateY(-6px);opacity:1;}}
+.result-cards{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.result-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px;}
+.rc-indicator{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.rc-info{flex:1;}
+.rc-title{font-size:12px;font-weight:600;color:var(--text-primary);}
+.rc-detail{font-size:11px;color:var(--text-secondary);}
+.rc-value{font-size:14px;font-weight:700;flex-shrink:0;}
+.rc-aircraft-svg{margin-top:12px;padding:12px;background:var(--bg-card);border-radius:8px;text-align:center;}
+.rc-aircraft-svg svg{max-width:100%;}
+.chat-visual{margin-top:12px;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.chat-visual-header{padding:10px 14px;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.chat-visual-header span{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;}
+.chat-visual-body{padding:16px;background:var(--bg-surface);}
+.chat-visual-body svg{width:100%;display:block;}
+.trend-chart-container{position:relative;}
+.prediction-zone{margin-top:10px;padding:10px 12px;background:rgba(212,98,43,0.06);border:1px solid rgba(212,98,43,0.15);border-radius:8px;}
+.prediction-zone .pz-header{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.prediction-zone .pz-icon{font-size:12px;color:var(--accent);}
+.prediction-zone .pz-title{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:0.05em;}
+.prediction-zone .pz-text{font-size:11px;color:var(--text-secondary);line-height:1.5;}
+.chat-alert{margin-top:10px;padding:10px 12px;border-radius:8px;display:flex;align-items:flex-start;gap:10px;}
+.chat-alert-critical{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);}
+.chat-alert-warning{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.15);}
+.chat-alert-info{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);}
+.chat-alert .ca-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.chat-alert .ca-content{flex:1;}
+.chat-alert .ca-title{font-size:12px;font-weight:600;margin-bottom:2px;}
+.chat-alert .ca-detail{font-size:11px;color:var(--text-secondary);line-height:1.5;}
+.chat-alert-critical .ca-title{color:var(--red);}
+.chat-alert-warning .ca-title{color:var(--amber);}
+.chat-alert-info .ca-title{color:var(--blue);}
+.query-chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px;border-top:1px solid var(--border);}
+.query-chip{padding:8px 14px;border-radius:20px;background:var(--bg-surface);border:1px solid var(--border);font-size:11px;color:var(--text-secondary);cursor:pointer;transition:all 0.2s;font-family:inherit;}
+.query-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);}
+.chat-input-area{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.chat-input{flex:1;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-size:13px;font-family:inherit;outline:none;transition:border 0.2s;}
+.chat-input:focus{border-color:var(--accent);}
+.chat-input::placeholder{color:var(--text-muted);}
+.chat-send{width:36px;height:36px;border-radius:8px;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:16px;}
+.chat-send:hover{background:var(--accent-light);}
+
+/* FOOTER */
+.footer{padding:4rem 2rem;text-align:center;border-top:1px solid var(--border);}
+.footer-logo{font-size:24px;font-weight:800;color:var(--accent);letter-spacing:0.05em;}
+.footer-hindi{font-size:14px;color:var(--text-muted);margin-top:2px;letter-spacing:0.2em;}
+.footer-sub{font-size:12px;color:var(--text-muted);margin-top:1rem;line-height:1.8;}
+.footer-mii{display:inline-flex;align-items:center;gap:6px;margin-top:1rem;padding:6px 16px;border-radius:20px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.15);font-size:11px;color:var(--green);font-weight:500;letter-spacing:0.05em;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .module-cards{grid-template-columns:1fr 1fr;}
+  .inspection-container{flex-direction:column;}
+  .insp-side{width:100%;}
+  .split-screen{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+  .stats-row{gap:1rem;}
+}
+@media(max-width:600px){
+  .module-cards{grid-template-columns:1fr;}
+  .hero{padding:80px 1rem 2rem;}
+  .section{padding:4rem 1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav class="nav" id="mainNav">
+  <div class="nav-logo">NETRA <span>Intelligence Platform</span></div>
+  <div class="nav-links">
+    <a href="#module1">AR Inspection</a>
+    <a href="#module2">Remote Expert</a>
+    <a href="#module3">3D Heatmap</a>
+    <a href="#module4">Query Engine</a>
+    <span class="nav-badge">DRISHTI PS-09</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Proof of Concept Demo</div>
+    <h1 class="hero-title">NETRA</h1>
+    <p class="hero-hindi">&#x0928;&#x0947;&#x0924;&#x094D;&#x0930;</p>
+    <div class="hero-divider"></div>
+    <p class="hero-tagline">Intelligent Aircraft Inspection &amp; Maintenance Platform for Do-228 / Hindustan-228 fleet. AI-powered defect detection, AR-guided workflows, and predictive structural health.</p>
+    <div class="hero-ps-badge"><span class="dot"></span> DRISHTI Challenge PS-09 &middot; HAL Kanpur &middot; iDEX DIO</div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-number" data-target="150">0</div><div class="stat-label">Aircraft in Fleet</div></div>
+      <div class="stat-item"><div class="stat-number" data-target="4">0</div><div class="stat-label">Capabilities</div></div>
+      <div class="stat-item"><div class="stat-number" data-target="9">0</div><div class="stat-label">Month Deployment</div></div>
+      <div class="stat-item"><div class="stat-number" data-target="100">0</div><div class="stat-label">% Make in India</div></div>
+    </div>
+    <div class="module-cards">
+      <a href="#module1" class="module-card btn-hint" data-hint="Click to try the inspection flow" style="text-decoration:none;">
+        <div class="mc-icon mc-icon-1">&#9678;</div>
+        <div class="mc-number">MODULE 01</div>
+        <div class="mc-title">AR-Guided Inspection</div>
+        <div class="mc-desc">SOP-driven walk-around with real-time AI defect detection and AMM mapping</div>
+        <div style="margin-top:8px;font-size:9px;color:var(--accent);font-weight:500;letter-spacing:0.06em;">&#9655; INTERACTIVE DEMO</div>
+      </a>
+      <a href="#module2" class="module-card btn-hint" data-hint="Click to try the drawing tools" style="text-decoration:none;">
+        <div class="mc-icon mc-icon-2">&#9672;</div>
+        <div class="mc-number">MODULE 02</div>
+        <div class="mc-title">Remote Expert Assist</div>
+        <div class="mc-desc">Live AR-annotated streaming connecting field technicians to Kanpur experts</div>
+        <div style="margin-top:8px;font-size:9px;color:var(--accent);font-weight:500;letter-spacing:0.06em;">&#9655; INTERACTIVE DEMO</div>
+      </a>
+      <a href="#module3" class="module-card btn-hint" data-hint="Click to explore the 3D model" style="text-decoration:none;">
+        <div class="mc-icon mc-icon-3">&#9670;</div>
+        <div class="mc-number">MODULE 03</div>
+        <div class="mc-title">3D Structural Health</div>
+        <div class="mc-desc">Living defect heatmap on the aircraft's digital twin with deterioration tracking</div>
+        <div style="margin-top:8px;font-size:9px;color:var(--accent);font-weight:500;letter-spacing:0.06em;">&#9655; INTERACTIVE DEMO</div>
+      </a>
+      <a href="#module4" class="module-card btn-hint" data-hint="Click to query the AI" style="text-decoration:none;">
+        <div class="mc-icon mc-icon-4">&#9671;</div>
+        <div class="mc-number">MODULE 04</div>
+        <div class="mc-title">Predictive Intelligence</div>
+        <div class="mc-desc">Predictive maintenance + natural language queries across fleet defect intelligence</div>
+        <div style="margin-top:8px;font-size:9px;color:var(--accent);font-weight:500;letter-spacing:0.06em;">&#9655; INTERACTIVE DEMO</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 1: AR INSPECTION -->
+<section class="section" id="module1">
+  <div class="section-header animate-in">
+    <div class="section-number">Module 01</div>
+    <h2 class="section-title">AR-Guided Pre-Flight Inspection</h2>
+    <p class="section-subtitle">AI-powered walk-around inspection with real-time defect detection, automatic AMM mapping, and digital sign-off. Click through the checkpoints below.</p>
+  </div>
+  <div class="inspection-container animate-in" id="inspectionActive">
+    <div class="device-frame" style="position:relative;">
+      <div class="helper helper-float" id="helperScan" style="bottom:-52px;right:60px;">
+        <svg width="80" height="45" viewBox="0 0 80 45"><path d="M 70 5 Q 50 0 35 15 Q 20 30 30 40" fill="none" stroke="#E8793F" stroke-width="1.5" stroke-linecap="round"/><polygon points="25,35 32,42 35,33" fill="#E8793F"/></svg>
+        <div class="helper-label" style="position:absolute;top:-2px;right:0;">Click here to start &#8593;</div>
+      </div>
+      <div class="device-notch"></div>
+      <div class="device-screen" id="deviceScreen">
+        <div class="insp-hud">
+          <div class="insp-topbar">
+            <div class="insp-aircraft-info"><strong>Do-228 | CG-823</strong><br>Pre-Flight Inspection</div>
+            <div class="insp-status"><span class="live-dot"></span> AI ACTIVE</div>
+          </div>
+          <div class="insp-progress" id="inspProgress"></div>
+          <div class="insp-main">
+            <div class="insp-view">
+              <div class="insp-surface surface-metal" id="inspSurface">
+                <div class="insp-zone-label" id="zoneLabel">Zone 1 &mdash; Nose Section</div>
+                <div class="scan-line" id="scanLine"></div>
+                <div class="defect-box" id="defectBox" style="top:30%;left:25%;width:35%;height:35%;">
+                  <div class="defect-label" id="defectLabel">CORROSION DETECTED | 94.7%</div>
+                </div>
+                <div class="clear-badge" id="clearBadge">&#10003; CLEAR &mdash; No anomalies</div>
+              </div>
+              <div class="amm-card" id="ammCard">
+                <div class="amm-card-header"><span>&#9888; AMM REFERENCE</span></div>
+                <div class="amm-card-ref" id="ammRef">AMM 51-70-11, Para 3.2.1</div>
+                <div class="amm-card-proc" id="ammProc">Corrosion repair &mdash; blend out to maximum depth of 0.010 inch</div>
+                <div class="amm-card-severity severity-high" id="ammSeverity">HIGH SEVERITY</div>
+              </div>
+            </div>
+          </div>
+          <div class="insp-bottombar">
+            <button class="insp-btn insp-btn-secondary btn-hint" data-hint="Go to previous checkpoint" id="btnPrev" onclick="inspPrev()">&#8592; Previous</button>
+            <span class="insp-checkpoint-name" id="cpName">Checkpoint 1/6</span>
+            <div id="actionBtns">
+              <button class="insp-btn insp-btn-primary" id="btnScan" onclick="inspScan()">Scan Zone</button>
+              <button class="insp-btn insp-btn-primary btn-hint" data-hint="Proceed to next checkpoint" id="btnNext" onclick="inspNext()" style="display:none;">Next &#8594;</button>
+              <button class="insp-btn insp-btn-confirm btn-hint" data-hint="Confirm this defect finding" id="btnConfirm" onclick="inspConfirm()" style="display:none;">&#10003; Confirm</button>
+              <button class="insp-btn insp-btn-dismiss btn-hint" data-hint="Dismiss this detection" id="btnDismiss" onclick="inspDismiss()" style="display:none;margin-left:4px;">&#10007; Dismiss</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="insp-side">
+      <div class="insp-info-card">
+        <div class="insp-info-title">Aircraft Details</div>
+        <div class="insp-info-row"><span class="label">Tail No.</span><span class="value">CG-823</span></div>
+        <div class="insp-info-row"><span class="label">Operator</span><span class="value">Indian Coast Guard</span></div>
+        <div class="insp-info-row"><span class="label">Base</span><span class="value">Daman</span></div>
+        <div class="insp-info-row"><span class="label">Inspector</span><span class="value">SGT R. Kumar</span></div>
+        <div class="insp-info-row"><span class="label">Date</span><span class="value">24 Apr 2026</span></div>
+      </div>
+      <div class="insp-info-card">
+        <div class="insp-info-title">Inspection Checkpoints</div>
+        <ul class="insp-checklist" id="inspChecklist"></ul>
+      </div>
+      <div class="insp-info-card">
+        <div class="insp-info-title">Defects Found</div>
+        <div id="defectCounter" style="font-size:28px;font-weight:700;color:var(--text-primary);">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="insp-report" id="inspReport">
+    <div class="report-header">
+      <div class="report-logo">N</div>
+      <div class="report-title-block"><h3>Inspection Report</h3><p>Auto-generated by NETRA AI</p></div>
+    </div>
+    <div class="report-grid">
+      <div class="report-stat"><div class="rs-label">Checkpoints</div><div class="rs-value" style="color:var(--green);">6/6</div></div>
+      <div class="report-stat"><div class="rs-label">Defects Found</div><div class="rs-value" style="color:var(--red);">2</div></div>
+      <div class="report-stat"><div class="rs-label">AI Detections</div><div class="rs-value" style="color:var(--blue);">2</div></div>
+      <div class="report-stat"><div class="rs-label">Duration</div><div class="rs-value">4m 32s</div></div>
+    </div>
+    <div class="report-defects">
+      <div class="report-defect-item"><div class="rdi-dot" style="background:var(--red);"></div><div class="rdi-info"><div class="rdi-type">Surface Corrosion</div><div class="rdi-loc">Fuselage Panel 47L &mdash; Center Fuselage</div><div class="rdi-amm">AMM 51-70-11, Para 3.2.1</div></div></div>
+      <div class="report-defect-item"><div class="rdi-dot" style="background:var(--amber);"></div><div class="rdi-info"><div class="rdi-type">Hairline Crack</div><div class="rdi-loc">Right Engine Nacelle &mdash; Rivet Line</div><div class="rdi-amm">AMM 71-20-04, Para 2.1.3</div></div></div>
+    </div>
+    <div class="report-sign">&#10003; Digitally signed by SGT R. Kumar &mdash; 24 Apr 2026, 07:45 IST</div>
+  </div>
+</section>
+
+<!-- MODULE 2: REMOTE EXPERT -->
+<section class="section" id="module2">
+  <div class="section-header animate-in">
+    <div class="section-number">Module 02</div>
+    <h2 class="section-title">Remote Expert Assistance</h2>
+    <p class="section-subtitle">Live AR-annotated video streaming on HAL intranet. Expert draws annotations that appear in the field technician's view. Draw on the right panel and push to field.</p>
+  </div>
+  <div class="remote-container animate-in">
+    <div class="split-screen" style="position:relative;">
+      <div class="helper helper-float" id="helperDraw" style="top:50%;right:10px;transform:translateY(-50%);">
+        <div class="helper-label" style="text-align:right;margin-bottom:4px;">Draw annotations here &#8595;</div>
+        <svg width="50" height="60" viewBox="0 0 50 60"><path d="M 40 5 Q 35 20 25 30 Q 15 40 20 55" fill="none" stroke="#E8793F" stroke-width="1.5" stroke-linecap="round"/><polygon points="15,50 22,57 25,47" fill="#E8793F"/></svg>
+      </div>
+      <div class="helper helper-float-x" id="helperPush" style="bottom:-48px;right:20px;">
+        <svg width="90" height="40" viewBox="0 0 90 40"><path d="M 5 20 Q 20 10 40 12 Q 60 14 75 25" fill="none" stroke="#E8793F" stroke-width="1.5" stroke-linecap="round"/><polygon points="72,20 80,27 73,30" fill="#E8793F"/></svg>
+        <div class="helper-label" style="position:absolute;top:0;left:0;">Then push to field &#8594;</div>
+      </div>
+      <div class="split-panel">
+        <div class="panel-header">
+          <div class="panel-title"><span style="color:var(--green);">&#9679;</span> Field User &mdash; Port Blair</div>
+          <div class="panel-badges"><span class="badge-live">LIVE</span><span class="badge-rec">REC</span></div>
+        </div>
+        <div class="panel-view">
+          <div class="panel-surface field-surface"></div>
+          <div class="panel-scene">
+            <svg viewBox="0 0 520 325" xmlns="http://www.w3.org/2000/svg" style="font-family:Inter,sans-serif;">
+              <defs><linearGradient id="metalGrad" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#2a3242"/><stop offset="50%" stop-color="#232b3a"/><stop offset="100%" stop-color="#1d2533"/></linearGradient></defs>
+              <rect x="30" y="25" width="460" height="275" rx="4" fill="url(#metalGrad)" stroke="rgba(59,130,246,0.12)" stroke-width="0.8"/>
+              <line x1="30" y1="100" x2="490" y2="100" stroke="rgba(59,130,246,0.08)" stroke-width="0.5"/>
+              <line x1="30" y1="175" x2="490" y2="175" stroke="rgba(59,130,246,0.08)" stroke-width="0.5"/>
+              <line x1="30" y1="225" x2="490" y2="225" stroke="rgba(59,130,246,0.08)" stroke-width="0.5"/>
+              <line x1="195" y1="25" x2="195" y2="300" stroke="rgba(59,130,246,0.06)" stroke-width="0.5"/>
+              <line x1="350" y1="25" x2="350" y2="300" stroke="rgba(59,130,246,0.06)" stroke-width="0.5"/>
+              ${Array.from({length:22},(_, i)=>Array.from({length:14},(_, j)=>'<circle cx="'+(45+i*21)+'" cy="'+(40+j*20)+'" r="1.2" fill="rgba(59,130,246,0.07)"/>').join('')).join('')}
+              <rect x="160" y="115" width="140" height="80" rx="3" fill="rgba(239,68,68,0.05)" stroke="rgba(239,68,68,0.2)" stroke-width="1.2"/>
+              <rect x="165" y="120" width="130" height="70" rx="2" fill="none" stroke="rgba(239,68,68,0.12)" stroke-width="0.5" stroke-dasharray="3 2"/>
+              <text x="230" y="150" text-anchor="middle" fill="rgba(239,68,68,0.4)" font-size="9" font-weight="500">CORROSION</text>
+              <text x="230" y="163" text-anchor="middle" fill="rgba(239,68,68,0.3)" font-size="7">18 x 12mm</text>
+              <text x="230" y="182" text-anchor="middle" fill="rgba(245,158,11,0.4)" font-size="8" font-weight="600">Awaiting expert review</text>
+              <rect x="40" y="34" width="80" height="16" rx="3" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.12)" stroke-width="0.5"/>
+              <text x="80" y="45" text-anchor="middle" fill="rgba(59,130,246,0.4)" font-size="8" font-weight="500">PNL 47L</text>
+              <text x="45" y="295" fill="rgba(59,130,246,0.15)" font-size="7">FR 12 &#8212; FR 14 | STR 4L &#8212; 7L</text>
+              <text x="395" y="295" fill="rgba(59,130,246,0.15)" font-size="7">Do-228 CG-823</text>
+              <circle cx="430" cy="45" r="5" fill="none" stroke="rgba(16,185,129,0.4)" stroke-width="1.5"/>
+              <circle cx="430" cy="45" r="2" fill="rgba(16,185,129,0.5)"/>
+              <text x="442" y="48" fill="rgba(16,185,129,0.4)" font-size="7">CAM</text>
+              <rect x="380" y="60" width="100" height="22" rx="4" fill="rgba(0,0,0,0.3)" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>
+              <circle cx="392" cy="71" r="4" fill="rgba(239,68,68,0.6)"/>
+              <text x="402" y="74" fill="rgba(255,255,255,0.4)" font-size="8">REC 04:32</text>
+            </svg>
+          </div>
+          <canvas class="draw-canvas" id="fieldCanvas"></canvas>
+          <div class="push-flash" id="pushFlash"></div>
+        </div>
+        <div class="tool-bar" style="justify-content:center;">
+          <span style="font-size:11px;color:var(--text-muted);">Annotations from expert will appear here &larr; Draw on the right panel and push</span>
+        </div>
+      </div>
+      <div class="split-panel">
+        <div class="panel-header">
+          <div class="panel-title"><span style="color:var(--blue);">&#9679;</span> Expert &mdash; HAL Kanpur</div>
+          <div class="panel-badges"><span style="font-size:11px;color:var(--text-muted);" id="sessionTimer">00:00</span></div>
+        </div>
+        <div class="panel-view">
+          <div class="panel-surface expert-surface"></div>
+          <div class="panel-scene">
+            <svg viewBox="0 0 520 325" xmlns="http://www.w3.org/2000/svg" style="font-family:Inter,sans-serif;">
+              <defs><linearGradient id="metalGrad2" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#252d3d"/><stop offset="50%" stop-color="#1f2835"/><stop offset="100%" stop-color="#1a222f"/></linearGradient></defs>
+              <rect x="30" y="25" width="460" height="275" rx="4" fill="url(#metalGrad2)" stroke="rgba(59,130,246,0.1)" stroke-width="0.8"/>
+              <line x1="30" y1="100" x2="490" y2="100" stroke="rgba(59,130,246,0.06)" stroke-width="0.5"/>
+              <line x1="30" y1="175" x2="490" y2="175" stroke="rgba(59,130,246,0.06)" stroke-width="0.5"/>
+              <line x1="30" y1="225" x2="490" y2="225" stroke="rgba(59,130,246,0.06)" stroke-width="0.5"/>
+              <line x1="195" y1="25" x2="195" y2="300" stroke="rgba(59,130,246,0.05)" stroke-width="0.5"/>
+              <line x1="350" y1="25" x2="350" y2="300" stroke="rgba(59,130,246,0.05)" stroke-width="0.5"/>
+              ${Array.from({length:22},(_, i)=>Array.from({length:14},(_, j)=>'<circle cx="'+(45+i*21)+'" cy="'+(40+j*20)+'" r="1.2" fill="rgba(59,130,246,0.06)"/>').join('')).join('')}
+              <rect x="160" y="115" width="140" height="80" rx="3" fill="rgba(239,68,68,0.04)" stroke="rgba(239,68,68,0.15)" stroke-width="1"/>
+              <text x="230" y="150" text-anchor="middle" fill="rgba(239,68,68,0.35)" font-size="9" font-weight="500">CORROSION</text>
+              <text x="230" y="163" text-anchor="middle" fill="rgba(239,68,68,0.25)" font-size="7">18 x 12mm</text>
+              <text x="45" y="45" fill="rgba(168,85,247,0.3)" font-size="8" font-weight="600">EXPERT VIEW</text>
+              <text x="45" y="58" fill="rgba(168,85,247,0.2)" font-size="7">Draw annotations below</text>
+              <rect x="350" y="35" width="130" height="50" rx="6" fill="rgba(0,0,0,0.3)" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>
+              <text x="360" y="50" fill="rgba(245,158,11,0.5)" font-size="8" font-weight="600">AMM 51-70-11</text>
+              <text x="360" y="62" fill="rgba(255,255,255,0.25)" font-size="7">Para 3.2.1</text>
+              <text x="360" y="74" fill="rgba(255,255,255,0.2)" font-size="6">Corrosion repair</text>
+              <text x="40" y="295" fill="rgba(59,130,246,0.15)" font-size="7">PNL 47L | CG-823 | Port Blair feed</text>
+              <text x="350" y="295" fill="rgba(168,85,247,0.2)" font-size="7">&#9998; Use tools to annotate</text>
+            </svg>
+          </div>
+          <canvas class="draw-canvas" id="expertCanvas"></canvas>
+        </div>
+        <div class="tool-bar">
+          <button class="tool-btn active btn-hint" data-hint="Draw freehand" id="toolPen" onclick="setTool('pen')">&#9998;</button>
+          <button class="tool-btn btn-hint" data-hint="Draw circle" id="toolCircle" onclick="setTool('circle')">&#9675;</button>
+          <button class="tool-btn btn-hint" data-hint="Draw arrow" id="toolArrow" onclick="setTool('arrow')">&#8599;</button>
+          <button class="tool-btn btn-hint" data-hint="Clear all drawings" id="toolEraser" onclick="setTool('eraser')">&#9003;</button>
+          <div class="tool-separator"></div>
+          <div class="color-swatch active btn-hint" data-hint="Red" style="background:#EF4444;" data-color="#EF4444" onclick="setColor(this)"></div>
+          <div class="color-swatch btn-hint" data-hint="Yellow" style="background:#F59E0B;" data-color="#F59E0B" onclick="setColor(this)"></div>
+          <div class="color-swatch btn-hint" data-hint="Blue" style="background:#3B82F6;" data-color="#3B82F6" onclick="setColor(this)"></div>
+          <div class="color-swatch btn-hint" data-hint="White" style="background:#FFFFFF;" data-color="#FFFFFF" onclick="setColor(this)"></div>
+          <button class="push-btn" onclick="pushToField()">Push to Field &#8594;</button>
+        </div>
+      </div>
+    </div>
+    <div class="remote-amm-panel">
+      <div class="amm-icon-box">&#9888;</div>
+      <div class="remote-amm-content">
+        <h4>AMM Reference Pushed</h4>
+        <p>AMM 51-70-11, Para 3.2.1 &mdash; Corrosion repair procedure. Blend out corrosion to maximum depth of 0.010 inch. Apply protective treatment per AMM 51-70-00. Document before/after photos and measurements.</p>
+      </div>
+    </div>
+    <div class="remote-session-info">
+      <div class="session-stat"><div class="ss-val" id="annCount">0</div><div class="ss-label">Annotations</div></div>
+      <div class="session-stat"><div class="ss-val">WebRTC</div><div class="ss-label">Protocol</div></div>
+      <div class="session-stat"><div class="ss-val">&lt;500ms</div><div class="ss-label">Latency</div></div>
+      <div class="session-stat"><div class="ss-val">TLS 1.3</div><div class="ss-label">Encryption</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 3: 3D HEATMAP -->
+<section class="section" id="module3">
+  <div class="section-header animate-in">
+    <div class="section-number">Module 03</div>
+    <h2 class="section-title">3D Structural Health Map</h2>
+    <p class="section-subtitle">Every defect geolocated on the aircraft's digital twin. Drag to rotate, scroll to zoom, click a defect pin for details. Use the timeline to see progressive deterioration.</p>
+  </div>
+  <div class="heatmap-container animate-in">
+    <div class="three-wrapper" style="position:relative;">
+      <div class="helper helper-float" id="helperThree" style="top:35%;left:50%;z-index:6;">
+        <div class="helper-label helper-label-lg" style="margin-bottom:6px;">&#9756; Drag to rotate &middot; Click a pin</div>
+        <svg width="100" height="50" viewBox="0 0 100 50"><path d="M 50 5 Q 30 10 20 25 Q 12 38 25 45" fill="none" stroke="#E8793F" stroke-width="1.5" stroke-linecap="round"/><polygon points="20,40 28,47 30,37" fill="#E8793F"/></svg>
+      </div>
+      <div class="three-canvas-container">
+        <canvas id="threeCanvas"></canvas>
+        <div class="three-overlay">
+          <select class="aircraft-selector" id="aircraftSelect">
+            <option>CG-823 | Coast Guard Daman</option>
+            <option>CG-817 | Coast Guard Goa</option>
+            <option>IN-241 | Navy Port Blair</option>
+            <option>K-2718 | IAF Agra</option>
+          </select>
+        </div>
+        <div class="three-legend">
+          <div class="legend-title">Defect Severity</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div> Critical</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--amber);"></div> Moderate</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div> Minor</div>
+        </div>
+        <div class="three-stats" id="threeStats">
+          <div class="three-stat-card"><div class="tsc-value" style="color:var(--red);" id="statCritical">5</div><div class="tsc-label">Critical</div></div>
+          <div class="three-stat-card"><div class="tsc-value" style="color:var(--amber);" id="statModerate">5</div><div class="tsc-label">Moderate</div></div>
+          <div class="three-stat-card"><div class="tsc-value" style="color:var(--green);" id="statMinor">5</div><div class="tsc-label">Minor</div></div>
+        </div>
+        <div class="three-instructions" style="background:rgba(212,98,43,0.08);border:1px solid rgba(212,98,43,0.15);padding:8px 12px;border-radius:8px;">&#9755; Drag to rotate &middot; Scroll to zoom &middot; Click a glowing pin for details</div>
+        <div class="defect-popup" id="defectPopup">
+          <div class="dp-header"><span class="amm-card-severity" id="dpSeverity">HIGH</span><button class="dp-close" onclick="closePopup()">&times;</button></div>
+          <div class="dp-type" id="dpType">Surface Corrosion</div>
+          <div class="dp-row"><span class="dp-label">Location</span><span class="dp-value" id="dpLoc">Wing root</span></div>
+          <div class="dp-row"><span class="dp-label">Size</span><span class="dp-value" id="dpSize">12x8mm</span></div>
+          <div class="dp-row"><span class="dp-label">AMM Ref</span><span class="dp-value" id="dpAmm">51-70-11</span></div>
+          <div class="dp-row"><span class="dp-label">Detected</span><span class="dp-value" id="dpDate">15 Feb 2026</span></div>
+          <div class="dp-row"><span class="dp-label">Inspector</span><span class="dp-value" id="dpInsp">SGT R. Kumar</span></div>
+          <div class="dp-trend" id="dpTrend">
+            <div class="dp-trend-title">Deterioration Progress</div>
+            <div class="dp-trend-bar"><div class="dp-trend-fill" id="dpTrendFill" style="width:70%;background:var(--red);"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="timeline-control">
+        <span class="timeline-label">Inspection timeline</span>
+        <input type="range" class="timeline-slider" id="timelineSlider" min="0" max="3" value="0" step="1">
+        <div class="timeline-months"><span>Q1 2026</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 4: NL QUERY -->
+<section class="section" id="module4">
+  <div class="section-header animate-in">
+    <div class="section-number">Module 04</div>
+    <h2 class="section-title">Predictive Intelligence &amp; Query Engine</h2>
+    <p class="section-subtitle">Beyond inspection — NETRA builds predictive maintenance intelligence from every scan. No sensor data needed. The system tracks visual deterioration across inspection cycles, forecasts critical failures, and answers natural language queries across the fleet.</p>
+  </div>
+  <div class="query-container animate-in">
+    <div class="chat-window" style="position:relative;">
+      <div class="helper helper-float" id="helperQuery" style="bottom:-50px;left:30px;">
+        <svg width="70" height="45" viewBox="0 0 70 45"><path d="M 5 40 Q 10 20 25 12 Q 40 5 55 10" fill="none" stroke="#E8793F" stroke-width="1.5" stroke-linecap="round"/><polygon points="52,5 60,12 50,14" fill="#E8793F"/></svg>
+        <div class="helper-label" style="position:absolute;bottom:0;left:0;">&#8593; Click any query to try</div>
+      </div>
+      <div class="chat-header">
+        <div class="chat-avatar">N</div>
+        <div class="chat-header-text"><h4>NETRA Predictive Intelligence</h4><p>Fleet structural health &middot; Predictive maintenance &middot; Trend analysis</p></div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg msg-system">
+          <div class="chat-msg-avatar">N</div>
+          <div class="chat-msg-content"><div class="chat-msg-text">Welcome to NETRA Predictive Intelligence. I continuously analyze visual inspection data across the Do-228 fleet to detect progressive deterioration, forecast maintenance needs, and identify structural risks before they become critical. No sensors required &mdash; I learn from every inspection cycle. Try a query below.</div></div>
+        </div>
+      </div>
+      <div class="query-chips" id="queryChips">
+        <button class="query-chip" onclick="sendQuery(0)">Predict critical failures in next 90 days</button>
+        <button class="query-chip" onclick="sendQuery(1)">Show crack growth trend for CG-823</button>
+        <button class="query-chip" onclick="sendQuery(2)">Fleet corrosion heatmap &mdash; coastal vs inland</button>
+        <button class="query-chip" onclick="sendQuery(3)">Which aircraft need grounding this quarter?</button>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about fleet structural health..." onkeydown="if(event.key==='Enter')sendCustomQuery()">
+        <button class="chat-send" onclick="sendCustomQuery()">&#8593;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo">NETRA</div>
+  <div class="footer-hindi">&#x0928;&#x0947;&#x0924;&#x094D;&#x0930;</div>
+  <div class="footer-sub">
+    Intelligent Aircraft Inspection &amp; Maintenance Platform<br>
+    For DRISHTI Challenge PS-09 &middot; Augmented Reality &amp; AI for Do-228<br>
+    HAL Kanpur Transport Aircraft Division &middot; iDEX Defence Innovation Organisation
+  </div>
+  <div class="footer-mii"><span style="font-size:14px;">&#9670;</span> Proudly Made in India</div>
+</footer>
+
+<script>
+/* ============================
+   NAVIGATION & SCROLL
+   ============================ */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',function(e){e.preventDefault();const t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+});
+
+/* ============================
+   INTERSECTION OBSERVER
+   ============================ */
+const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.animate-in').forEach(el=>obs.observe(el));
+
+/* Counter animation */
+const counterObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){animateCounters();counterObs.disconnect();}});},{threshold:0.5});
+const statsRow=document.querySelector('.stats-row');
+if(statsRow)counterObs.observe(statsRow);
+
+function animateCounters(){
+  document.querySelectorAll('.stat-number[data-target]').forEach(el=>{
+    const target=parseInt(el.dataset.target);let current=0;
+    const step=Math.max(1,Math.floor(target/40));
+    const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer);}el.textContent=current+(el.closest('.stat-item').querySelector('.stat-label').textContent.includes('%')?'%':'+');},30);
+  });
+}
+
+/* ============================
+   MODULE 1: AR INSPECTION
+   ============================ */
+const checkpoints=[
+  {name:'Nose Section',zone:'Zone 1 \u2014 Forward Fuselage',hasDefect:false},
+  {name:'Left Wing Leading Edge',zone:'Zone 2 \u2014 Left Wing',hasDefect:false},
+  {name:'Fuselage Panel 47L',zone:'Zone 3 \u2014 Center Fuselage',hasDefect:true,defect:{type:'Surface Corrosion',confidence:94.7,severity:'HIGH',amm:'AMM 51-70-11, Para 3.2.1',procedure:'Corrosion repair \u2014 blend out to maximum depth of 0.010 inch',size:'12mm \u00d7 8mm',boxStyle:'top:25%;left:20%;width:40%;height:40%'}},
+  {name:'Landing Gear Bay',zone:'Zone 4 \u2014 Lower Fuselage',hasDefect:false},
+  {name:'Right Engine Nacelle',zone:'Zone 5 \u2014 Right Powerplant',hasDefect:true,defect:{type:'Hairline Crack',confidence:87.3,severity:'MEDIUM',amm:'AMM 71-20-04, Para 2.1.3',procedure:'NDT inspection required \u2014 dye penetrant test recommended',size:'15mm along rivet line',boxStyle:'top:35%;left:30%;width:30%;height:25%'}},
+  {name:'Tail Section',zone:'Zone 6 \u2014 Empennage',hasDefect:false}
+];
+let currentCP=0, inspState='idle', defectsFound=0;
+const progressEl=document.getElementById('inspProgress');
+const scanLine=document.getElementById('scanLine');
+const defectBox=document.getElementById('defectBox');
+const defectLabel=document.getElementById('defectLabel');
+const clearBadge=document.getElementById('clearBadge');
+const ammCard=document.getElementById('ammCard');
+const zoneLabel=document.getElementById('zoneLabel');
+const cpName=document.getElementById('cpName');
+const checklist=document.getElementById('inspChecklist');
+
+function initInspection(){
+  progressEl.innerHTML='';checklist.innerHTML='';
+  checkpoints.forEach((_,i)=>{
+    const dot=document.createElement('div');dot.className='insp-progress-dot';if(i===0)dot.className+=' active';progressEl.appendChild(dot);
+    const li=document.createElement('li');li.className=i===0?'active-cp':'';
+    li.innerHTML='<span class="cp-icon"></span>'+(i+1)+'. '+checkpoints[i].name;
+    checklist.appendChild(li);
+  });
+  updateInspUI();
+}
+function renderZoneSVG(idx){
+  const surface=document.getElementById('inspSurface');
+  let existing=surface.querySelector('.zone-schematic');
+  if(existing)existing.remove();
+  const div=document.createElement('div');div.className='zone-schematic';
+  const svgs=[
+    // 0: Nose Section - radome, pitot tubes, windshield frame
+    `<svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(59,130,246,0.06)"/><stop offset="100%" stop-color="rgba(59,130,246,0.02)"/></linearGradient></defs>
+      <rect x="0" y="0" width="500" height="350" fill="url(#ng)" rx="8"/>
+      <text x="250" y="30" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="10" font-family="Inter,sans-serif" letter-spacing="0.15em">FORWARD FUSELAGE — NOSE SECTION</text>
+      <ellipse cx="250" cy="175" rx="160" ry="120" fill="none" stroke="rgba(59,130,246,0.15)" stroke-width="1"/>
+      <ellipse cx="250" cy="175" rx="120" ry="90" fill="none" stroke="rgba(59,130,246,0.12)" stroke-width="0.8" stroke-dasharray="4 3"/>
+      <ellipse cx="250" cy="175" rx="80" ry="60" fill="rgba(59,130,246,0.03)" stroke="rgba(59,130,246,0.2)" stroke-width="1"/>
+      <text x="250" y="178" text-anchor="middle" fill="rgba(59,130,246,0.35)" font-size="11" font-family="Inter,sans-serif">RADOME</text>
+      <line x1="90" y1="120" x2="170" y2="120" stroke="rgba(59,130,246,0.12)" stroke-width="0.8"/>
+      <line x1="330" y1="120" x2="410" y2="120" stroke="rgba(59,130,246,0.12)" stroke-width="0.8"/>
+      <rect x="90" y="110" width="80" height="50" rx="6" fill="none" stroke="rgba(59,130,246,0.15)" stroke-width="0.8"/>
+      <text x="130" y="140" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="8" font-family="Inter,sans-serif">WINDSHIELD L</text>
+      <rect x="330" y="110" width="80" height="50" rx="6" fill="none" stroke="rgba(59,130,246,0.15)" stroke-width="0.8"/>
+      <text x="370" y="140" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="8" font-family="Inter,sans-serif">WINDSHIELD R</text>
+      <line x1="100" y1="240" x2="100" y2="280" stroke="rgba(59,130,246,0.2)" stroke-width="1.5"/>
+      <circle cx="100" cy="285" r="3" fill="rgba(59,130,246,0.3)"/>
+      <text x="115" y="265" fill="rgba(59,130,246,0.25)" font-size="8" font-family="Inter,sans-serif">PITOT TUBE</text>
+      <line x1="60" y1="175" x2="90" y2="175" stroke="rgba(59,130,246,0.1)" stroke-width="0.5" stroke-dasharray="2 2"/>
+      <line x1="410" y1="175" x2="440" y2="175" stroke="rgba(59,130,246,0.1)" stroke-width="0.5" stroke-dasharray="2 2"/>
+      <text x="30" y="330" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">STA 0.00 — STA 2.40</text>
+      <text x="400" y="330" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">Do-228 FWD</text>
+    </svg>`,
+
+    // 1: Left Wing Leading Edge - airfoil cross-section, rivets, inspection points
+    `<svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="500" height="350" fill="rgba(59,130,246,0.02)" rx="8"/>
+      <text x="250" y="30" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="10" font-family="Inter,sans-serif" letter-spacing="0.15em">LEFT WING — LEADING EDGE</text>
+      <path d="M 60 180 Q 120 100 250 140 L 440 155 L 440 195 L 250 210 Q 120 250 60 180 Z" fill="rgba(59,130,246,0.04)" stroke="rgba(59,130,246,0.2)" stroke-width="1.2"/>
+      <path d="M 250 140 L 250 210" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 3"/>
+      <path d="M 320 147 L 320 203" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 3"/>
+      <path d="M 180 148 L 180 215" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 3"/>
+      ${Array.from({length:18},(_,i)=>`<circle cx="${80+i*21}" cy="${170+Math.sin(i*0.4)*8}" r="1.5" fill="rgba(59,130,246,0.15)"/>`).join('')}
+      ${Array.from({length:16},(_,i)=>`<circle cx="${90+i*23}" cy="${185+Math.sin(i*0.4)*5}" r="1.5" fill="rgba(59,130,246,0.12)"/>`).join('')}
+      <text x="70" y="170" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">LE</text>
+      <text x="430" y="170" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">TE</text>
+      <rect x="100" y="260" width="120" height="40" rx="4" fill="none" stroke="rgba(59,130,246,0.1)" stroke-width="0.8"/>
+      <text x="110" y="278" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">SPAR CAP</text>
+      <text x="110" y="290" fill="rgba(59,130,246,0.15)" font-size="7" font-family="Inter,sans-serif">WS 3200 — WS 8500</text>
+      <line x1="350" y1="120" x2="350" y2="145" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+      <circle cx="350" cy="115" r="6" fill="none" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+      <text x="362" y="118" fill="rgba(16,185,129,0.3)" font-size="7" font-family="Inter,sans-serif">INSP PT</text>
+      <text x="400" y="330" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">Do-228 LH</text>
+    </svg>`,
+
+    // 2: Fuselage Panel 47L - panel grid with rivets, corrosion zone highlighted
+    `<svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="500" height="350" fill="rgba(59,130,246,0.02)" rx="8"/>
+      <text x="250" y="30" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="10" font-family="Inter,sans-serif" letter-spacing="0.15em">CENTER FUSELAGE — PANEL 47L</text>
+      <rect x="40" y="55" width="420" height="250" rx="3" fill="none" stroke="rgba(59,130,246,0.18)" stroke-width="1"/>
+      <line x1="180" y1="55" x2="180" y2="305" stroke="rgba(59,130,246,0.1)" stroke-width="0.8"/>
+      <line x1="320" y1="55" x2="320" y2="305" stroke="rgba(59,130,246,0.1)" stroke-width="0.8"/>
+      <line x1="40" y1="140" x2="460" y2="140" stroke="rgba(59,130,246,0.1)" stroke-width="0.8"/>
+      <line x1="40" y1="220" x2="460" y2="220" stroke="rgba(59,130,246,0.1)" stroke-width="0.8"/>
+      ${Array.from({length:10},(_,i)=>Array.from({length:7},(_,j)=>`<circle cx="${65+i*42}" cy="${75+j*35}" r="1.8" fill="rgba(59,130,246,0.12)"/>`).join('')).join('')}
+      <text x="55" y="50" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">FR 12</text>
+      <text x="190" y="50" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">FR 13</text>
+      <text x="330" y="50" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">FR 14</text>
+      <text x="55" y="320" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">STR 4L — STR 7L</text>
+      <rect x="200" y="150" width="120" height="60" rx="2" fill="rgba(239,68,68,0.06)" stroke="rgba(239,68,68,0.15)" stroke-width="1" stroke-dasharray="4 2"/>
+      <text x="260" y="185" text-anchor="middle" fill="rgba(239,68,68,0.3)" font-size="9" font-family="Inter,sans-serif">ANOMALY ZONE</text>
+      <text x="400" y="330" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">PNL 47L</text>
+    </svg>`,
+
+    // 3: Landing Gear Bay - gear strut, wheel well, hydraulic lines
+    `<svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="500" height="350" fill="rgba(59,130,246,0.02)" rx="8"/>
+      <text x="250" y="30" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="10" font-family="Inter,sans-serif" letter-spacing="0.15em">LOWER FUSELAGE — LANDING GEAR BAY</text>
+      <rect x="120" y="50" width="260" height="260" rx="8" fill="none" stroke="rgba(59,130,246,0.15)" stroke-width="1"/>
+      <text x="250" y="68" text-anchor="middle" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">WHEEL WELL</text>
+      <line x1="250" y1="80" x2="250" y2="260" stroke="rgba(59,130,246,0.2)" stroke-width="2"/>
+      <line x1="250" y1="260" x2="200" y2="300" stroke="rgba(59,130,246,0.2)" stroke-width="2"/>
+      <line x1="250" y1="260" x2="300" y2="300" stroke="rgba(59,130,246,0.2)" stroke-width="2"/>
+      <circle cx="200" cy="305" r="18" fill="none" stroke="rgba(59,130,246,0.2)" stroke-width="1.5"/>
+      <circle cx="200" cy="305" r="8" fill="rgba(59,130,246,0.05)" stroke="rgba(59,130,246,0.15)" stroke-width="0.8"/>
+      <circle cx="300" cy="305" r="18" fill="none" stroke="rgba(59,130,246,0.2)" stroke-width="1.5"/>
+      <circle cx="300" cy="305" r="8" fill="rgba(59,130,246,0.05)" stroke="rgba(59,130,246,0.15)" stroke-width="0.8"/>
+      <text x="200" y="335" text-anchor="middle" fill="rgba(59,130,246,0.2)" font-size="7" font-family="Inter,sans-serif">WHEEL L</text>
+      <text x="300" y="335" text-anchor="middle" fill="rgba(59,130,246,0.2)" font-size="7" font-family="Inter,sans-serif">WHEEL R</text>
+      <path d="M 160 100 Q 150 150 160 200" fill="none" stroke="rgba(245,158,11,0.2)" stroke-width="1" stroke-dasharray="3 2"/>
+      <path d="M 340 100 Q 350 150 340 200" fill="none" stroke="rgba(245,158,11,0.2)" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="140" y="155" fill="rgba(245,158,11,0.25)" font-size="7" font-family="Inter,sans-serif" transform="rotate(-90 140 155)">HYD LINE</text>
+      <circle cx="250" cy="140" r="12" fill="none" stroke="rgba(59,130,246,0.15)" stroke-width="0.8"/>
+      <text x="250" y="143" text-anchor="middle" fill="rgba(59,130,246,0.2)" font-size="6" font-family="Inter,sans-serif">ACT</text>
+      <text x="400" y="330" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">MLG BAY</text>
+    </svg>`,
+
+    // 4: Right Engine Nacelle - nacelle outline, prop disc, exhaust, rivet lines
+    `<svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="500" height="350" fill="rgba(59,130,246,0.02)" rx="8"/>
+      <text x="250" y="30" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="10" font-family="Inter,sans-serif" letter-spacing="0.15em">RIGHT POWERPLANT — ENGINE NACELLE</text>
+      <ellipse cx="130" cy="175" rx="70" ry="85" fill="none" stroke="rgba(59,130,246,0.2)" stroke-width="1.2"/>
+      <ellipse cx="130" cy="175" rx="50" ry="60" fill="none" stroke="rgba(59,130,246,0.12)" stroke-width="0.8" stroke-dasharray="4 3"/>
+      <ellipse cx="130" cy="175" rx="25" ry="30" fill="rgba(59,130,246,0.03)" stroke="rgba(59,130,246,0.15)" stroke-width="0.8"/>
+      <text x="130" y="178" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="7" font-family="Inter,sans-serif">PROP HUB</text>
+      <line x1="130" y1="90" x2="130" y2="260" stroke="rgba(59,130,246,0.06)" stroke-width="0.5"/>
+      <line x1="60" y1="175" x2="200" y2="175" stroke="rgba(59,130,246,0.06)" stroke-width="0.5"/>
+      <rect x="200" y="120" width="250" height="110" rx="55" fill="none" stroke="rgba(59,130,246,0.18)" stroke-width="1.2"/>
+      <line x1="200" y1="155" x2="450" y2="155" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 2"/>
+      <line x1="200" y1="195" x2="450" y2="195" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 2"/>
+      ${Array.from({length:12},(_,i)=>`<circle cx="${215+i*20}" cy="${140}" r="1.5" fill="rgba(59,130,246,0.12)"/><circle cx="${215+i*20}" cy="${210}" r="1.5" fill="rgba(59,130,246,0.12)"/>`).join('')}
+      <rect x="290" y="158" width="80" height="34" rx="2" fill="rgba(239,68,68,0.06)" stroke="rgba(239,68,68,0.15)" stroke-width="1" stroke-dasharray="4 2"/>
+      <text x="330" y="179" text-anchor="middle" fill="rgba(239,68,68,0.3)" font-size="8" font-family="Inter,sans-serif">CRACK ZONE</text>
+      <text x="320" y="270" text-anchor="middle" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">NACELLE SKIN — RIVET LINE 4R</text>
+      <text x="400" y="330" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">ENG R</text>
+    </svg>`,
+
+    // 5: Tail Section - T-tail, vertical+horizontal stabilizers, rudder
+    `<svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="500" height="350" fill="rgba(59,130,246,0.02)" rx="8"/>
+      <text x="250" y="30" text-anchor="middle" fill="rgba(59,130,246,0.25)" font-size="10" font-family="Inter,sans-serif" letter-spacing="0.15em">EMPENNAGE — T-TAIL ASSEMBLY</text>
+      <rect x="220" y="100" width="60" height="200" rx="3" fill="none" stroke="rgba(59,130,246,0.2)" stroke-width="1.2"/>
+      <text x="250" y="210" text-anchor="middle" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif" transform="rotate(-90 250 210)">VERTICAL STAB</text>
+      <line x1="230" y1="150" x2="270" y2="150" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 2"/>
+      <line x1="230" y1="200" x2="270" y2="200" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 2"/>
+      <line x1="230" y1="250" x2="270" y2="250" stroke="rgba(59,130,246,0.08)" stroke-width="0.5" stroke-dasharray="3 2"/>
+      <rect x="70" y="80" width="360" height="30" rx="3" fill="none" stroke="rgba(59,130,246,0.18)" stroke-width="1"/>
+      <text x="250" y="100" text-anchor="middle" fill="rgba(59,130,246,0.2)" font-size="8" font-family="Inter,sans-serif">HORIZONTAL STABILIZER</text>
+      ${Array.from({length:16},(_,i)=>`<circle cx="${85+i*23}" cy="${88}" r="1.5" fill="rgba(59,130,246,0.12)"/>`).join('')}
+      <rect x="275" y="280" width="35" height="20" rx="2" fill="none" stroke="rgba(59,130,246,0.12)" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <text x="292" y="294" text-anchor="middle" fill="rgba(59,130,246,0.18)" font-size="6" font-family="Inter,sans-serif">RUDDER</text>
+      <line x1="70" y1="95" x2="70" y2="70" stroke="rgba(59,130,246,0.12)" stroke-width="0.8"/>
+      <text x="70" y="65" text-anchor="middle" fill="rgba(59,130,246,0.18)" font-size="7" font-family="Inter,sans-serif">LH TIP</text>
+      <line x1="430" y1="95" x2="430" y2="70" stroke="rgba(59,130,246,0.12)" stroke-width="0.8"/>
+      <text x="430" y="65" text-anchor="middle" fill="rgba(59,130,246,0.18)" font-size="7" font-family="Inter,sans-serif">RH TIP</text>
+      <circle cx="150" cy="95" r="6" fill="none" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+      <circle cx="350" cy="95" r="6" fill="none" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+      <text x="400" y="330" fill="rgba(59,130,246,0.15)" font-size="8" font-family="Inter,sans-serif">TAIL ASSY</text>
+    </svg>`
+  ];
+  div.innerHTML=svgs[idx];surface.appendChild(div);
+}
+function updateInspUI(){
+  zoneLabel.textContent=checkpoints[currentCP].zone;
+  cpName.textContent='Checkpoint '+(currentCP+1)+'/6';
+  renderZoneSVG(currentCP);
+  document.getElementById('btnScan').style.display=inspState==='idle'?'inline-block':'none';
+  document.getElementById('btnNext').style.display=inspState==='clear'||inspState==='confirmed'?'inline-block':'none';
+  document.getElementById('btnConfirm').style.display=inspState==='detected'?'inline-block':'none';
+  document.getElementById('btnDismiss').style.display=inspState==='detected'?'inline-block':'none';
+  document.getElementById('btnPrev').style.display=currentCP>0&&inspState==='idle'?'inline-block':'none';
+  scanLine.classList.remove('active');scanLine.style.display='none';
+  defectBox.classList.remove('active');defectBox.style.display='none';
+  defectLabel.classList.remove('active');defectLabel.style.display='none';
+  clearBadge.classList.remove('active');clearBadge.style.display='none';
+  ammCard.classList.remove('active');ammCard.style.display='none';
+}
+function inspScan(){
+  hideHelper('helperScan');
+  inspState='scanning';updateInspUI();
+  scanLine.style.display='block';
+  void scanLine.offsetWidth;scanLine.classList.add('active');
+  const cp=checkpoints[currentCP];
+  setTimeout(()=>{
+    if(cp.hasDefect){
+      inspState='detected';
+      const d=cp.defect;
+      defectBox.style.cssText=d.boxStyle;
+      defectBox.style.display='block';void defectBox.offsetWidth;defectBox.classList.add('active');
+      defectLabel.textContent=d.type.toUpperCase()+' DETECTED | '+d.confidence+'%';
+      defectLabel.style.display='block';void defectLabel.offsetWidth;defectLabel.classList.add('active');
+      document.getElementById('ammRef').textContent=d.amm;
+      document.getElementById('ammProc').textContent=d.procedure;
+      document.getElementById('ammSeverity').textContent=d.severity+' SEVERITY';
+      document.getElementById('ammSeverity').className='amm-card-severity severity-'+d.severity.toLowerCase();
+      ammCard.style.display='block';void ammCard.offsetWidth;ammCard.classList.add('active');
+      document.getElementById('btnConfirm').style.display='inline-block';
+      document.getElementById('btnDismiss').style.display='inline-block';
+      document.getElementById('btnScan').style.display='none';
+    } else {
+      inspState='clear';
+      clearBadge.style.display='flex';void clearBadge.offsetWidth;clearBadge.classList.add('active');
+      markCheckpoint(currentCP,'completed');
+      document.getElementById('btnScan').style.display='none';
+      document.getElementById('btnNext').style.display='inline-block';
+    }
+  },2200);
+}
+function inspConfirm(){
+  defectsFound++;document.getElementById('defectCounter').textContent=defectsFound;
+  inspState='confirmed';markCheckpoint(currentCP,'defect');
+  document.getElementById('btnConfirm').style.display='none';
+  document.getElementById('btnDismiss').style.display='none';
+  document.getElementById('btnNext').style.display='inline-block';
+}
+function inspDismiss(){
+  inspState='clear';markCheckpoint(currentCP,'completed');
+  defectBox.classList.remove('active');ammCard.classList.remove('active');defectLabel.classList.remove('active');
+  document.getElementById('btnConfirm').style.display='none';
+  document.getElementById('btnDismiss').style.display='none';
+  document.getElementById('btnNext').style.display='inline-block';
+}
+function inspNext(){
+  if(currentCP<checkpoints.length-1){
+    currentCP++;inspState='idle';
+    const dots=progressEl.children;
+    for(let i=0;i<dots.length;i++){dots[i].classList.remove('active');if(i===currentCP)dots[i].classList.add('active');}
+    const items=checklist.children;
+    for(let i=0;i<items.length;i++){items[i].classList.remove('active-cp');if(i===currentCP)items[i].classList.add('active-cp');}
+    updateInspUI();
+  } else {
+    document.getElementById('inspectionActive').style.display='none';
+    const report=document.getElementById('inspReport');
+    report.classList.add('active');report.style.display='block';
+  }
+}
+function inspPrev(){if(currentCP>0){currentCP--;inspState='idle';updateInspUI();}}
+function markCheckpoint(idx,type){
+  const dots=progressEl.children;const items=checklist.children;
+  if(type==='completed'){dots[idx].classList.add('completed');items[idx].classList.add('completed');items[idx].querySelector('.cp-icon').classList.add('done');items[idx].querySelector('.cp-icon').textContent='\u2713';}
+  if(type==='defect'){dots[idx].classList.add('defect-found');items[idx].classList.add('has-defect');items[idx].querySelector('.cp-icon').classList.add('defect-icon');items[idx].querySelector('.cp-icon').textContent='!';}
+}
+initInspection();
+
+/* ============================
+   MODULE 2: REMOTE EXPERT
+   ============================ */
+let drawTool='pen',drawColor='#EF4444',isDrawing=false,lastX=0,lastY=0,annotationCount=0;
+const expertCanvas=document.getElementById('expertCanvas');
+const fieldCanvas=document.getElementById('fieldCanvas');
+let expertCtx,fieldCtx;
+function initCanvases(){
+  [expertCanvas,fieldCanvas].forEach(c=>{
+    const parent=c.parentElement;const rect=parent.getBoundingClientRect();
+    c.width=rect.width;c.height=rect.height;c.style.width=rect.width+'px';c.style.height=rect.height+'px';
+  });
+  expertCtx=expertCanvas.getContext('2d');fieldCtx=fieldCanvas.getContext('2d');
+  expertCanvas.addEventListener('mousedown',startDraw);
+  expertCanvas.addEventListener('mousemove',draw);
+  expertCanvas.addEventListener('mouseup',stopDraw);
+  expertCanvas.addEventListener('mouseleave',stopDraw);
+}
+function getCanvasPos(e,canvas){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function startDraw(e){
+  hideHelper('helperDraw');
+  if(drawTool==='eraser')return;
+  isDrawing=true;const p=getCanvasPos(e,expertCanvas);lastX=p.x;lastY=p.y;
+  if(drawTool==='pen'){expertCtx.beginPath();expertCtx.moveTo(p.x,p.y);}
+}
+function draw(e){
+  if(!isDrawing)return;const p=getCanvasPos(e,expertCanvas);
+  if(drawTool==='pen'){
+    expertCtx.strokeStyle=drawColor;expertCtx.lineWidth=3;expertCtx.lineCap='round';expertCtx.lineJoin='round';
+    expertCtx.lineTo(p.x,p.y);expertCtx.stroke();
+  }
+}
+function stopDraw(e){
+  if(!isDrawing)return;isDrawing=false;
+  if(drawTool==='circle'&&e){
+    const p=getCanvasPos(e,expertCanvas);const r=Math.sqrt(Math.pow(p.x-lastX,2)+Math.pow(p.y-lastY,2));
+    expertCtx.beginPath();expertCtx.arc(lastX,lastY,r,0,Math.PI*2);
+    expertCtx.strokeStyle=drawColor;expertCtx.lineWidth=2.5;expertCtx.stroke();
+    annotationCount++;
+  } else if(drawTool==='arrow'&&e){
+    const p=getCanvasPos(e,expertCanvas);
+    expertCtx.beginPath();expertCtx.moveTo(lastX,lastY);expertCtx.lineTo(p.x,p.y);
+    expertCtx.strokeStyle=drawColor;expertCtx.lineWidth=2.5;expertCtx.stroke();
+    const angle=Math.atan2(p.y-lastY,p.x-lastX);const headLen=12;
+    expertCtx.beginPath();
+    expertCtx.moveTo(p.x,p.y);expertCtx.lineTo(p.x-headLen*Math.cos(angle-0.5),p.y-headLen*Math.sin(angle-0.5));
+    expertCtx.moveTo(p.x,p.y);expertCtx.lineTo(p.x-headLen*Math.cos(angle+0.5),p.y-headLen*Math.sin(angle+0.5));
+    expertCtx.stroke();
+    annotationCount++;
+  } else if(drawTool==='pen'){annotationCount++;}
+  document.getElementById('annCount').textContent=annotationCount;
+}
+function setTool(tool){
+  drawTool=tool;
+  document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('tool'+tool.charAt(0).toUpperCase()+tool.slice(1));
+  if(btn)btn.classList.add('active');
+  if(tool==='eraser'){expertCtx.clearRect(0,0,expertCanvas.width,expertCanvas.height);annotationCount=0;document.getElementById('annCount').textContent=0;}
+}
+function setColor(el){
+  drawColor=el.dataset.color;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+}
+function pushToField(){
+  hideHelper('helperPush');
+  const flash=document.getElementById('pushFlash');flash.classList.remove('active');void flash.offsetWidth;flash.classList.add('active');
+  fieldCtx.clearRect(0,0,fieldCanvas.width,fieldCanvas.height);
+  fieldCtx.drawImage(expertCanvas,0,0,fieldCanvas.width,fieldCanvas.height);
+}
+/* Session timer */
+let sessionSeconds=0;
+setInterval(()=>{sessionSeconds++;const m=String(Math.floor(sessionSeconds/60)).padStart(2,'0');const s=String(sessionSeconds%60).padStart(2,'0');document.getElementById('sessionTimer').textContent=m+':'+s;},1000);
+
+/* ============================
+   MODULE 3: 3D HEATMAP
+   ============================ */
+let scene,camera,renderer,aircraft,defectPins=[],isDragging3D=false,prevMouse={x:0,y:0},rotation={x:0.3,y:0.5},autoRotate3D=true,lastInteraction=0;
+const defectsData=[
+  {pos:[-5.5,0.75,1.5],type:'Corrosion',severity:'high',loc:'Left wing root joint',amm:'51-70-11',date:'15 Feb 2026',size:'12\u00d78mm',inspector:'SGT R. Kumar',deteriorates:true},
+  {pos:[5.5,0.75,1.5],type:'Corrosion',severity:'medium',loc:'Right wing root joint',amm:'51-70-11',date:'01 Mar 2026',size:'6\u00d74mm',inspector:'CPL S. Nair'},
+  {pos:[-7,0.72,0.5],type:'Paint Delamination',severity:'low',loc:'Left wing tip',amm:'51-80-04',date:'12 Mar 2026',size:'25\u00d715mm',inspector:'SGT R. Kumar'},
+  {pos:[0.6,-0.2,3],type:'Surface Corrosion',severity:'high',loc:'Fuselage panel 47L',amm:'53-10-06',date:'20 Jan 2026',size:'18\u00d712mm',inspector:'WO P. Singh',deteriorates:true},
+  {pos:[-0.5,0.3,-1],type:'Rivet Anomaly',severity:'medium',loc:'Center fuselage frame 12',amm:'53-40-02',date:'28 Feb 2026',size:'3 rivets',inspector:'CPL S. Nair'},
+  {pos:[0,-0.6,0],type:'Skin Crack',severity:'high',loc:'Lower fuselage panel',amm:'53-10-08',date:'05 Jan 2026',size:'22mm',inspector:'WO P. Singh',deteriorates:true},
+  {pos:[-2.5,0.0,2.5],type:'Hairline Crack',severity:'medium',loc:'Left engine nacelle',amm:'71-20-04',date:'10 Mar 2026',size:'15mm',inspector:'SGT A. Reddy'},
+  {pos:[2.5,-0.1,2.3],type:'Corrosion',severity:'low',loc:'Right engine mount',amm:'71-10-02',date:'18 Mar 2026',size:'5\u00d73mm',inspector:'SGT R. Kumar'},
+  {pos:[0,2.5,-5],type:'Paint Delamination',severity:'low',loc:'Vertical stabilizer',amm:'55-10-03',date:'22 Feb 2026',size:'30\u00d720mm',inspector:'CPL S. Nair'},
+  {pos:[-2,3.3,-5],type:'Corrosion',severity:'medium',loc:'Left horizontal stabilizer',amm:'55-30-08',date:'14 Mar 2026',size:'8\u00d75mm',inspector:'WO P. Singh'},
+  {pos:[0,-1.2,3.5],type:'Fastener Anomaly',severity:'low',loc:'Nose gear door',amm:'32-10-01',date:'05 Mar 2026',size:'2 fasteners',inspector:'SGT A. Reddy'},
+  {pos:[-1.5,-1,-1],type:'Corrosion',severity:'high',loc:'Left main gear strut',amm:'32-20-06',date:'12 Jan 2026',size:'15\u00d710mm',inspector:'WO P. Singh'},
+  {pos:[0.3,0.2,5.5],type:'Surface Scratch',severity:'low',loc:'Nose cone radome',amm:'34-10-01',date:'20 Mar 2026',size:'45mm',inspector:'SGT R. Kumar'},
+  {pos:[3,0.65,0],type:'Rivet Line Corrosion',severity:'medium',loc:'Right wing panel',amm:'57-10-05',date:'25 Feb 2026',size:'60mm line',inspector:'CPL S. Nair'},
+  {pos:[-3.5,0.7,-0.5],type:'Skin Crack',severity:'high',loc:'Left wing trailing edge',amm:'57-30-02',date:'18 Jan 2026',size:'28mm',inspector:'SGT A. Reddy'}
+];
+const severityColors={high:0xEF4444,medium:0xF59E0B,low:0x10B981};
+const severityProgression=[
+  {high:3,medium:4,low:8},
+  {high:4,medium:5,low:6},
+  {high:5,medium:5,low:5},
+  {high:7,medium:5,low:3}
+];
+
+function initThreeJS(){
+  const container=document.querySelector('.three-canvas-container');
+  const canvas=document.getElementById('threeCanvas');
+  const w=container.clientWidth,h=container.clientHeight;
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(40,w/h,0.1,1000);
+  camera.position.set(14,8,16);camera.lookAt(0,0,0);
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setClearColor(0x0A0F1F,1);
+  aircraft=createAircraft();scene.add(aircraft);
+  createDefectPins();createGrid();createParticles();
+  canvas.addEventListener('mousedown',(e)=>{isDragging3D=true;prevMouse={x:e.clientX,y:e.clientY};autoRotate3D=false;lastInteraction=Date.now();hideHelper('helperThree');});
+  canvas.addEventListener('mousemove',(e)=>{if(isDragging3D){rotation.y+=(e.clientX-prevMouse.x)*0.005;rotation.x+=(e.clientY-prevMouse.y)*0.005;rotation.x=Math.max(-1,Math.min(1,rotation.x));prevMouse={x:e.clientX,y:e.clientY};}});
+  canvas.addEventListener('mouseup',()=>{isDragging3D=false;lastInteraction=Date.now();});
+  canvas.addEventListener('mouseleave',()=>{isDragging3D=false;});
+  canvas.addEventListener('wheel',(e)=>{e.preventDefault();const z=camera.position.length();const factor=e.deltaY>0?1.08:0.92;const newZ=z*factor;if(newZ>5&&newZ<50){camera.position.multiplyScalar(factor);}},{passive:false});
+  canvas.addEventListener('click',onThreeClick);
+  document.getElementById('timelineSlider').addEventListener('input',onTimelineChange);
+  window.addEventListener('resize',()=>{const w2=container.clientWidth,h2=container.clientHeight;camera.aspect=w2/h2;camera.updateProjectionMatrix();renderer.setSize(w2,h2);});
+  animate3D();
+}
+function createAircraft(){
+  const g=new THREE.Group();
+  const wireMat=new THREE.MeshBasicMaterial({color:0x3B82F6,wireframe:true,transparent:true,opacity:0.12});
+  const edgeMat=new THREE.LineBasicMaterial({color:0x3B82F6,transparent:true,opacity:0.5});
+  function addMesh(geo,pos,rot){
+    const m=new THREE.Mesh(geo,wireMat);if(pos)m.position.set(...pos);if(rot){if(rot[0])m.rotation.x=rot[0];if(rot[1])m.rotation.y=rot[1];if(rot[2])m.rotation.z=rot[2];}
+    g.add(m);const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edgeMat);if(pos)edges.position.set(...pos);if(rot){if(rot[0])edges.rotation.x=rot[0];if(rot[1])edges.rotation.y=rot[1];if(rot[2])edges.rotation.z=rot[2];}
+    g.add(edges);
+  }
+  const fuselageGeo=new THREE.CylinderGeometry(0.75,0.55,13,8);
+  addMesh(fuselageGeo,[0,0,0],[Math.PI/2,0,0]);
+  const noseGeo=new THREE.SphereGeometry(0.75,8,6,0,Math.PI*2,0,Math.PI/2);
+  addMesh(noseGeo,[0,0,6.5],[-Math.PI/2,0,0]);
+  const tailConeGeo=new THREE.ConeGeometry(0.55,2,8);
+  addMesh(tailConeGeo,[0,0,-7.5],[Math.PI/2,0,0]);
+  const wingGeo=new THREE.BoxGeometry(17,0.08,2.2);
+  addMesh(wingGeo,[0,0.8,1],[0,0,0]);
+  const vStabGeo=new THREE.BoxGeometry(0.06,3,1.8);
+  addMesh(vStabGeo,[0,2.2,-5.8],[0,0,0]);
+  const hStabGeo=new THREE.BoxGeometry(6,0.06,1.2);
+  addMesh(hStabGeo,[0,3.7,-5.8],[0,0,0]);
+  const nacGeo=new THREE.CylinderGeometry(0.32,0.32,2.2,8);
+  addMesh(nacGeo,[-3,0.2,2.2],[Math.PI/2,0,0]);
+  addMesh(nacGeo,[3,0.2,2.2],[Math.PI/2,0,0]);
+  const propGeo=new THREE.CircleGeometry(0.6,16);
+  const propMat=new THREE.MeshBasicMaterial({color:0x3B82F6,transparent:true,opacity:0.08,side:THREE.DoubleSide});
+  const lp=new THREE.Mesh(propGeo,propMat);lp.position.set(-3,0.2,3.35);g.add(lp);
+  const rp=new THREE.Mesh(propGeo,propMat);rp.position.set(3,0.2,3.35);g.add(rp);
+  const lgGeo=new THREE.CylinderGeometry(0.04,0.04,1.2,6);
+  addMesh(lgGeo,[-1.2,-1.3,0],[0,0,0]);addMesh(lgGeo,[1.2,-1.3,0],[0,0,0]);addMesh(lgGeo,[0,-1,4.5],[0,0,0]);
+  const wheelGeo=new THREE.SphereGeometry(0.12,8,8);
+  addMesh(wheelGeo,[-1.2,-1.9,0]);addMesh(wheelGeo,[1.2,-1.9,0]);addMesh(wheelGeo,[0,-1.6,4.5]);
+  return g;
+}
+function createDefectPins(){
+  defectsData.forEach((d,i)=>{
+    const g=new THREE.Group();
+    const pinGeo=new THREE.SphereGeometry(0.15,12,12);
+    const pinMat=new THREE.MeshBasicMaterial({color:severityColors[d.severity]});
+    g.add(new THREE.Mesh(pinGeo,pinMat));
+    const glowGeo=new THREE.SphereGeometry(0.25,12,12);
+    const glowMat=new THREE.MeshBasicMaterial({color:severityColors[d.severity],transparent:true,opacity:0.18});
+    g.add(new THREE.Mesh(glowGeo,glowMat));
+    g.position.set(...d.pos);g.userData={index:i,...d};
+    scene.add(g);defectPins.push(g);
+  });
+}
+function createGrid(){
+  const gridGeo=new THREE.PlaneGeometry(40,40,40,40);
+  const gridMat=new THREE.MeshBasicMaterial({color:0x1A2035,wireframe:true,transparent:true,opacity:0.3});
+  const grid=new THREE.Mesh(gridGeo,gridMat);grid.rotation.x=-Math.PI/2;grid.position.y=-2.2;scene.add(grid);
+}
+function createParticles(){
+  const geo=new THREE.BufferGeometry();const pos=new Float32Array(300);
+  for(let i=0;i<300;i+=3){pos[i]=(Math.random()-0.5)*40;pos[i+1]=(Math.random()-0.5)*25;pos[i+2]=(Math.random()-0.5)*40;}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color:0x3B82F6,size:0.06,transparent:true,opacity:0.4});
+  scene.add(new THREE.Points(geo,mat));
+}
+function animate3D(){
+  requestAnimationFrame(animate3D);
+  if(autoRotate3D||Date.now()-lastInteraction>4000){autoRotate3D=true;rotation.y+=0.002;}
+  aircraft.rotation.x=rotation.x;aircraft.rotation.y=rotation.y;
+  defectPins.forEach(p=>{p.rotation.x=rotation.x;p.rotation.y=rotation.y;});
+  const t=Date.now()*0.003;
+  defectPins.forEach((p,i)=>{const glow=p.children[1];const s=1+Math.sin(t+i*0.7)*0.35;glow.scale.set(s,s,s);});
+  renderer.render(scene,camera);
+}
+function onThreeClick(e){
+  const canvas=document.getElementById('threeCanvas');const rect=canvas.getBoundingClientRect();
+  const mouse=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+  const raycaster=new THREE.Raycaster();raycaster.setFromCamera(mouse,camera);
+  const meshes=[];defectPins.forEach(p=>meshes.push(p.children[0]));
+  const intersects=raycaster.intersectObjects(meshes);
+  if(intersects.length>0){
+    const data=intersects[0].object.parent.userData;showDefectPopup(data,e.clientX,e.clientY);
+  } else {closePopup();}
+}
+function showDefectPopup(data,mx,my){
+  const popup=document.getElementById('defectPopup');const container=document.querySelector('.three-canvas-container');const rect=container.getBoundingClientRect();
+  popup.style.left=Math.min(mx-rect.left+10,rect.width-280)+'px';
+  popup.style.top=Math.min(my-rect.top-10,rect.height-250)+'px';
+  document.getElementById('dpSeverity').textContent=data.severity.toUpperCase();
+  document.getElementById('dpSeverity').className='amm-card-severity severity-'+data.severity;
+  document.getElementById('dpType').textContent=data.type;
+  document.getElementById('dpLoc').textContent=data.loc;
+  document.getElementById('dpSize').textContent=data.size;
+  document.getElementById('dpAmm').textContent=data.amm;
+  document.getElementById('dpDate').textContent=data.date;
+  document.getElementById('dpInsp').textContent=data.inspector;
+  const trend=document.getElementById('dpTrend');
+  if(data.deteriorates){trend.style.display='block';const fill=document.getElementById('dpTrendFill');
+    const pct=data.severity==='high'?85:data.severity==='medium'?50:20;
+    fill.style.width=pct+'%';fill.style.background=pct>70?'var(--red)':pct>40?'var(--amber)':'var(--green)';
+  } else {trend.style.display='none';}
+  popup.classList.add('active');popup.style.display='block';
+}
+function closePopup(){const p=document.getElementById('defectPopup');p.classList.remove('active');p.style.display='none';}
+function onTimelineChange(e){
+  const q=parseInt(e.target.value);const stats=severityProgression[q];
+  document.getElementById('statCritical').textContent=stats.high;
+  document.getElementById('statModerate').textContent=stats.medium;
+  document.getElementById('statMinor').textContent=stats.low;
+  defectPins.forEach((pin,i)=>{
+    const d=defectsData[i];
+    if(d.deteriorates){
+      const severities=['low','medium','medium','high'];
+      const scales=[0.8,1.0,1.2,1.5];
+      const newSev=severities[Math.min(q,3)];const sc=scales[Math.min(q,3)];
+      pin.children[0].material.color.setHex(severityColors[newSev]);
+      pin.children[1].material.color.setHex(severityColors[newSev]);
+      pin.children[0].scale.set(sc,sc,sc);
+    }
+  });
+}
+function updateThreeStats(){
+  let h=0,m=0,l=0;defectsData.forEach(d=>{if(d.severity==='high')h++;else if(d.severity==='medium')m++;else l++;});
+  document.getElementById('statCritical').textContent=h;document.getElementById('statModerate').textContent=m;document.getElementById('statMinor').textContent=l;
+}
+
+/* ============================
+   MODULE 4: NL QUERY
+   ============================ */
+function buildTrendChartSVG(title, dataPoints, unit, predictedPoints, threshold){
+  const w=420,h=160,pad={t:25,r:15,b:30,l:40};
+  const allPts=[...dataPoints,...(predictedPoints||[])];
+  const maxY=Math.max(...allPts.map(p=>p.y),threshold||0)*1.2;
+  const totalPts=allPts.length;
+  const sx=i=>(pad.l+i*((w-pad.l-pad.r)/(totalPts-1)));
+  const sy=v=>(h-pad.b-(v/maxY)*(h-pad.t-pad.b));
+  let svg=`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="font-family:Inter,sans-serif;">`;
+  for(let i=0;i<=4;i++){const y=pad.t+i*((h-pad.t-pad.b)/4);const val=Math.round(maxY*(1-i/4));
+    svg+=`<line x1="${pad.l}" y1="${y}" x2="${w-pad.r}" y2="${y}" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>`;
+    svg+=`<text x="${pad.l-6}" y="${y+3}" text-anchor="end" fill="rgba(136,146,168,0.6)" font-size="8">${val}</text>`;
+  }
+  if(threshold){const ty=sy(threshold);
+    svg+=`<line x1="${pad.l}" y1="${ty}" x2="${w-pad.r}" y2="${ty}" stroke="rgba(239,68,68,0.3)" stroke-width="1" stroke-dasharray="4 3"/>`;
+    svg+=`<text x="${w-pad.r+2}" y="${ty-4}" fill="rgba(239,68,68,0.5)" font-size="7">LIMIT</text>`;
+  }
+  if(predictedPoints&&predictedPoints.length>0){
+    const predStartIdx=dataPoints.length-1;const predEndIdx=totalPts-1;
+    svg+=`<rect x="${sx(predStartIdx)}" y="${pad.t}" width="${sx(predEndIdx)-sx(predStartIdx)}" height="${h-pad.t-pad.b}" fill="rgba(212,98,43,0.04)" rx="3"/>`;
+    svg+=`<text x="${(sx(predStartIdx)+sx(predEndIdx))/2}" y="${pad.t+10}" text-anchor="middle" fill="rgba(212,98,43,0.4)" font-size="7" letter-spacing="0.1em">PREDICTED</text>`;
+  }
+  let pathD='';dataPoints.forEach((p,i)=>{pathD+=(i===0?'M':'L')+` ${sx(i)} ${sy(p.y)}`;});
+  svg+=`<path d="${pathD}" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  dataPoints.forEach((p,i)=>{svg+=`<circle cx="${sx(i)}" cy="${sy(p.y)}" r="3.5" fill="#0A0F1F" stroke="#3B82F6" stroke-width="2"/>`;});
+  if(predictedPoints&&predictedPoints.length>0){
+    let predD='M '+sx(dataPoints.length-1)+' '+sy(dataPoints[dataPoints.length-1].y);
+    predictedPoints.forEach((p,i)=>{predD+=' L '+sx(dataPoints.length+i)+' '+sy(p.y);});
+    svg+=`<path d="${predD}" fill="none" stroke="#D4622B" stroke-width="2" stroke-dasharray="6 3" stroke-linecap="round"/>`;
+    predictedPoints.forEach((p,i)=>{
+      const fill=threshold&&p.y>=threshold?'#EF4444':'#D4622B';
+      svg+=`<circle cx="${sx(dataPoints.length+i)}" cy="${sy(p.y)}" r="3.5" fill="#0A0F1F" stroke="${fill}" stroke-width="2"/>`;
+    });
+  }
+  allPts.forEach((p,i)=>{svg+=`<text x="${sx(i)}" y="${h-pad.b+14}" text-anchor="middle" fill="rgba(136,146,168,0.5)" font-size="7">${p.label}</text>`;});
+  svg+=`<text x="${pad.l}" y="${h-2}" fill="rgba(136,146,168,0.35)" font-size="7">${unit}</text>`;
+  svg+=`</svg>`;
+  return svg;
+}
+
+function buildBarChartSVG(data){
+  const w=420,h=130,pad={t:15,r:15,b:35,l:10};
+  const maxV=Math.max(...data.map(d=>d.value))*1.2;
+  const barW=(w-pad.l-pad.r)/data.length*0.6;
+  const gap=(w-pad.l-pad.r)/data.length;
+  let svg=`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="font-family:Inter,sans-serif;">`;
+  svg+=`<line x1="${pad.l}" y1="${h-pad.b}" x2="${w-pad.r}" y2="${h-pad.b}" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>`;
+  data.forEach((d,i)=>{
+    const bx=pad.l+i*gap+(gap-barW)/2;
+    const bh=(d.value/maxV)*(h-pad.t-pad.b);
+    const by=h-pad.b-bh;
+    svg+=`<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="3" fill="${d.color}" opacity="0.8"/>`;
+    svg+=`<text x="${bx+barW/2}" y="${by-5}" text-anchor="middle" fill="${d.color}" font-size="9" font-weight="600">${d.value}</text>`;
+    svg+=`<text x="${bx+barW/2}" y="${h-pad.b+12}" text-anchor="middle" fill="rgba(136,146,168,0.6)" font-size="7">${d.label}</text>`;
+    if(d.sublabel)svg+=`<text x="${bx+barW/2}" y="${h-pad.b+22}" text-anchor="middle" fill="rgba(136,146,168,0.35)" font-size="6">${d.sublabel}</text>`;
+  });
+  svg+=`</svg>`;
+  return svg;
+}
+
+const queryResponses=[
+  {
+    query:'Predict critical failures in next 90 days',
+    answer:'Based on progressive deterioration analysis across 4 inspection cycles, NETRA predicts 2 critical failures within 90 days if left unaddressed. Prediction confidence: 91.3% (trained on 847 inspection data points).',
+    visual:{
+      title:'PREDICTIVE FAILURE TIMELINE',
+      badge:'AI PREDICTION',
+      chart:buildTrendChartSVG('Fleet Risk Score',
+        [{y:22,label:'Jan'},{y:28,label:'Feb'},{y:31,label:'Mar'},{y:38,label:'Apr'}],
+        'Risk score (0\u2013100)',
+        [{y:48,label:'May'},{y:59,label:'Jun'},{y:72,label:'Jul'}],
+        65
+      )
+    },
+    alerts:[
+      {type:'critical',icon:'\u26A0',title:'CG-823: Fuselage panel 47L crack will exceed AMM limits by June 2026',detail:'Current: 18\u00d712mm \u2192 Predicted: 26\u00d718mm. Growth rate: 2.1mm/month. AMM limit: 25mm. Recommended action: Ground for NDT within 45 days.'},
+      {type:'critical',icon:'\u26A0',title:'CG-823: Wing root corrosion approaching structural threshold',detail:'Current area: 28mm crack. Growth acceleration detected (1.8mm/mo \u2192 3.0mm/mo). If unchecked, repair complexity jumps from blend-out to patch repair by Q3.'},
+      {type:'warning',icon:'\u25B2',title:'CG-817: Left nacelle corrosion trending upward',detail:'Growth rate: 0.8mm/month. Not critical yet, but will require attention by Q4 2026. Schedule preventive inspection.'}
+    ]
+  },
+  {
+    query:'Show crack growth trend for CG-823',
+    answer:'Tracking crack at left wing trailing edge on CG-823 across 7 inspection cycles. NETRA detected accelerating growth rate \u2014 crack grew 180% in 6 months. Predictive model forecasts AMM repair limit breach by July 2026.',
+    visual:{
+      title:'CRACK GROWTH \u2014 CG-823 LEFT WING TRAILING EDGE',
+      badge:'PROGRESSIVE DETERIORATION',
+      chart:buildTrendChartSVG('Crack length',
+        [{y:10,label:'Oct 25'},{y:12,label:'Nov'},{y:14,label:'Dec'},{y:17,label:'Jan 26'},{y:21,label:'Feb'},{y:24,label:'Mar'},{y:28,label:'Apr'}],
+        'Length (mm)',
+        [{y:33,label:'May'},{y:39,label:'Jun'},{y:46,label:'Jul'}],
+        40
+      )
+    },
+    alerts:[
+      {type:'critical',icon:'\u26A0',title:'Accelerating growth detected \u2014 rate increased 67% since February',detail:'Oct\u2013Jan: avg 2.3mm/month (linear). Feb\u2013Apr: avg 3.5mm/month (accelerating). This pattern suggests subsurface propagation. Dye penetrant test recommended immediately.'},
+      {type:'info',icon:'\u2139',title:'How NETRA predicts this without sensors',detail:'Each inspection captures a geolocated, measured photo of this crack. NETRA compares measurements across cycles, fits a polynomial growth model, and projects forward. After 4+ data points, prediction confidence exceeds 85%. No sensors, no IoT \u2014 just structured visual data from every inspection.'}
+    ]
+  },
+  {
+    query:'Fleet corrosion heatmap \u2014 coastal vs inland',
+    answer:'Analysis across 12 aircraft (8 coastal, 4 inland) shows maritime environment aircraft experience 3.2\u00d7 higher corrosion rate. Salt spray exposure at Daman and Port Blair drives the majority of critical findings.',
+    visual:{
+      title:'CORROSION RATE BY BASE ENVIRONMENT',
+      badge:'FLEET ANALYTICS',
+      chart:buildBarChartSVG([
+        {label:'Daman',sublabel:'Coast Guard',value:4.8,color:'#EF4444'},
+        {label:'Port Blair',sublabel:'Navy',value:4.1,color:'#EF4444'},
+        {label:'Goa',sublabel:'Coast Guard',value:3.2,color:'#F59E0B'},
+        {label:'Vizag',sublabel:'Navy',value:2.4,color:'#F59E0B'},
+        {label:'Agra',sublabel:'IAF',value:1.1,color:'#10B981'},
+        {label:'Chandigarh',sublabel:'IAF',value:0.8,color:'#10B981'},
+        {label:'Hindon',sublabel:'IAF',value:1.3,color:'#10B981'}
+      ])
+    },
+    alerts:[
+      {type:'warning',icon:'\u25B2',title:'Predictive insight: Daman fleet will require 2\u00d7 more maintenance in monsoon season',detail:'Historical pattern shows corrosion rate spikes 2.3\u00d7 during Jun\u2013Sep at coastal bases. Recommend pre-monsoon preventive inspection for all Daman aircraft by end of May.'},
+      {type:'info',icon:'\u2139',title:'NETRA recommendation: Adjust inspection frequency by environment',detail:'Coastal fleet: inspect every 15 days (currently 30). Inland fleet: current 30-day cycle is adequate. This one change could catch 73% of corrosion issues before they reach moderate severity.'}
+    ]
+  },
+  {
+    query:'Which aircraft need grounding this quarter?',
+    answer:'Based on current deterioration trajectories and AMM compliance limits, NETRA recommends immediate action on 2 aircraft and enhanced monitoring for 1 more.',
+    visual:{
+      title:'MAINTENANCE ACTION FORECAST \u2014 Q2 2026',
+      badge:'PREDICTIVE SCHEDULING',
+      chart:buildTrendChartSVG('Aircraft at risk',
+        [{y:1,label:'Apr W1'},{y:1,label:'W2'},{y:1,label:'W3'},{y:2,label:'W4'}],
+        'Count needing action',
+        [{y:2,label:'May W1'},{y:2,label:'W2'},{y:3,label:'W3'},{y:3,label:'Jun'}],
+        2
+      )
+    },
+    alerts:[
+      {type:'critical',icon:'\u26A0',title:'GROUND NOW \u2014 CG-823 (Coast Guard, Daman)',detail:'2 defects exceeding safe-fly projections within 30 days. Fuselage panel 47L corrosion (125% growth) + left wing crack (accelerating). Schedule depot-level repair at HAL Kanpur.'},
+      {type:'warning',icon:'\u25B2',title:'GROUND BY MAY 15 \u2014 IN-241 (Navy, Port Blair)',detail:'Wing root corrosion approaching moderate threshold. Current growth rate projects AMM limit breach by mid-May. Can be addressed with field-level blend-out repair if caught now.'},
+      {type:'info',icon:'\u2139',title:'MONITOR \u2014 CG-817 (Coast Guard, Goa)',detail:'Left nacelle corrosion trending but not yet actionable. Next inspection in 12 days will provide the 4th data point needed for high-confidence prediction. No grounding needed yet.'}
+    ]
+  }
+];
+
+function sendQuery(idx){
+  hideHelper('helperQuery');
+  const q=queryResponses[idx];addUserMsg(q.query);
+  const chips=document.getElementById('queryChips');chips.style.display='none';
+  setTimeout(()=>{addTyping();},300);
+  setTimeout(()=>{removeTyping();addRichSystemMsg(q);},2200);
+}
+function sendCustomQuery(){
+  const input=document.getElementById('chatInput');const text=input.value.trim();if(!text)return;
+  addUserMsg(text);input.value='';
+  const chips=document.getElementById('queryChips');chips.style.display='none';
+  setTimeout(()=>{addTyping();},300);
+  setTimeout(()=>{removeTyping();addRichSystemMsg({
+    answer:'Analyzing fleet data across '+defectsData.length+' tracked defects and 4 inspection cycles. Here is my assessment based on current predictive models:',
+    visual:{
+      title:'FLEET HEALTH OVERVIEW',badge:'LIVE ANALYSIS',
+      chart:buildBarChartSVG([
+        {label:'CG-823',sublabel:'Daman',value:6,color:'#EF4444'},
+        {label:'CG-817',sublabel:'Goa',value:3,color:'#F59E0B'},
+        {label:'IN-241',sublabel:'Port Blair',value:4,color:'#F59E0B'},
+        {label:'K-2718',sublabel:'Agra',value:2,color:'#10B981'}
+      ])
+    },
+    alerts:[
+      {type:'warning',icon:'\u25B2',title:'3 defects showing progressive deterioration across fleet',detail:'NETRA is tracking growth trends on these defects. Predictive models indicate 2 will require intervention this quarter.'},
+      {type:'info',icon:'\u2139',title:'Next critical milestone: CG-823 pre-flight inspection tomorrow',detail:'This inspection will add a new data point to 6 tracked defects, improving prediction confidence from 87% to an estimated 91%.'}
+    ]
+  });},2200);
+}
+function addUserMsg(text){
+  const el=document.createElement('div');el.className='chat-msg msg-user';
+  el.innerHTML='<div class="chat-msg-avatar">U</div><div class="chat-msg-content"><div class="chat-msg-text">'+text+'</div></div>';
+  document.getElementById('chatMessages').appendChild(el);scrollChat();
+}
+function addTyping(){
+  const el=document.createElement('div');el.className='chat-msg msg-system';el.id='typingMsg';
+  el.innerHTML='<div class="chat-msg-avatar">N</div><div class="chat-msg-content"><div class="chat-typing"><span></span><span></span><span></span></div></div>';
+  document.getElementById('chatMessages').appendChild(el);scrollChat();
+}
+function removeTyping(){const el=document.getElementById('typingMsg');if(el)el.remove();}
+function addRichSystemMsg(q){
+  const el=document.createElement('div');el.className='chat-msg msg-system';
+  let html='<div class="chat-msg-avatar">N</div><div class="chat-msg-content">';
+  html+='<div class="chat-msg-text">'+q.answer+'</div>';
+  if(q.visual){
+    html+='<div class="chat-visual"><div class="chat-visual-header"><span>'+q.visual.title+'</span><span style="color:var(--accent);font-size:9px;">'+q.visual.badge+'</span></div>';
+    html+='<div class="chat-visual-body">'+q.visual.chart+'</div></div>';
+  }
+  if(q.alerts){q.alerts.forEach(a=>{
+    html+='<div class="chat-alert chat-alert-'+a.type+'"><div class="ca-icon">'+a.icon+'</div><div class="ca-content"><div class="ca-title">'+a.title+'</div><div class="ca-detail">'+a.detail+'</div></div></div>';
+  });}
+  if(q.visual&&q.visual.badge.indexOf('PREDICT')>=0){
+    html+='<div class="prediction-zone"><div class="pz-header"><span class="pz-icon">\u25C6</span><span class="pz-title">HOW NETRA PREDICTS</span></div><div class="pz-text">No sensors or IoT required. NETRA builds prediction models from structured visual inspection data \u2014 every defect is measured, geolocated on the 3D model, and timestamped. After 3\u20134 inspection cycles, the system fits growth curves and forecasts when AMM limits will be breached. Accuracy improves with every inspection.</div></div>';
+  }
+  html+='</div>';
+  el.innerHTML=html;
+  document.getElementById('chatMessages').appendChild(el);scrollChat();
+}
+function scrollChat(){const c=document.getElementById('chatMessages');c.scrollTop=c.scrollHeight;}
+
+/* ============================
+   HELPER ARROW MANAGEMENT
+   ============================ */
+function hideHelper(id){const el=document.getElementById(id);if(el)el.classList.add('hidden');}
+
+/* ============================
+   INITIALIZATION
+   ============================ */
+window.addEventListener('DOMContentLoaded',()=>{
+  initCanvases();
+  const threeObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){initThreeJS();updateThreeStats();threeObs.disconnect();}});},{threshold:0.1});
+  const threeSection=document.getElementById('module3');
+  if(threeSection)threeObs.observe(threeSection);
+});
+window.addEventListener('resize',()=>{initCanvases();});
+</script>
+</body>
+</html>
